@@ -657,6 +657,7 @@ class MainHook : XposedModule() {
             }
         }
     }
+}
     private fun installBaseImeHooks(forceTransparentBottomView: Boolean) {
         val injectorClass = loadClassOrNull("android.inputmethodservice.InputMethodServiceInjector")
             ?: loadClassOrNull("android.inputmethodservice.InputMethodServiceStubImpl")
