@@ -125,7 +125,7 @@ internal object WeTypeKeyboardCorners {
                     .filter { it.type == Rect::class.java }
                     .mapNotNull { it.apply { isAccessible = true }.get(button) as? Rect }
 
-                if (allStrings.any { it in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写") ||
+                if (allStrings.any { it in setOf("换行", "拼音", "双拼", "中", "英", "五笔", "笔画", "手写") ||
                         it.contains("lang", ignoreCase = true) || it.contains("switch", ignoreCase = true) }) {
                     val maxRight = rects.maxOfOrNull { it.right } ?: 0
                     if (maxRight > 0) hiddenLangKeyRight = maxRight
