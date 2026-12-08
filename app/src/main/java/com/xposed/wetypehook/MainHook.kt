@@ -356,54 +356,148 @@ class MainHook : XposedModule() {
         HookEnvironment.withHookScope("wetype.keyboard-logo") { WeTypeResourceHooks.hookKeyboardLogo() }
         HookEnvironment.withHookScope("wetype.toolbar-icon") { WeTypeResourceHooks.hookToolbarIconBackground() }
         HookEnvironment.withHookScope("wetype.vietnamese-telex") { VietnameseTelexHooks.hook(sourcePackage) }
-                HookEnvironment.withHookScope("wetype.ui-translate") {
+                        HookEnvironment.withHookScope("wetype.ui-translate") {
             val dict = mapOf(
+                // Cử chỉ phím xóa & thanh công cụ bàn phím
+                "上滑清空" to "Vuốt lên xóa hết",
+                "下滑撤回" to "Vuốt xuống hoàn tác",
                 "语音转文字" to "Giọng nói",
                 "表情" to "Biểu tượng",
-                "键盘选择" to "Chọn bàn phím",
-                "定制工具栏" to "Thanh công cụ",
-                "剪贴板" to "Khay nhớ tạm",
+                "键盘选择" to "Chọn phím",
+                "定制工具栏" to "Công cụ",
+                "剪贴板" to "Bộ nhớ tạm",
                 "常用语" to "Mẫu câu",
                 "手写找字" to "Viết tay",
                 "AI 录音笔" to "Ghi âm AI",
-                "边写边译" to "Vừa gõ vừa dịch",
-                "排版成图" to "Tạo ảnh chữ",
-                "繁体输入" to "Chữ Phồn thể",
-                "键盘调节" to "Cỡ bàn phím",
-                "文字整理" to "Sắp xếp chữ",
+                "边写边译" to "Dịch nhanh",
+                "排版成图" to "Tạo ảnh",
+                "繁体输入" to "Phồn thể",
+                "键盘调节" to "Cỡ phím",
+                "文字整理" to "Sắp chữ",
                 "灵动表达" to "Gợi ý hay",
                 "问 AI" to "Hỏi AI",
-                "悬浮键盘" to "Bàn phím nổi",
+                "悬浮键盘" to "Phím nổi",
                 "单手模式" to "Một tay",
-                "小程序" to "Tiện ích nhỏ",
+                "小程序" to "Tiện ích",
                 "字体滤镜" to "Kiểu chữ",
-                "隔空传送" to "Truyền nhanh",
-                "布局和显示" to "Bố cục & Hiển thị",
-                "按键效果" to "Hiệu ứng phím",
-                "辅助输入" to "Hỗ trợ nhập liệu",
-                "跨设备粘贴同步" to "Đồng bộ bộ nhớ tạm",
-                "键盘管理" to "Quản lý bàn phím",
-                "拼写 Plus" to "Gõ thông minh Plus",
-                "单机模式" to "Chế độ ngoại tuyến",
-                "换机助手" to "Chuyển dữ liệu",
-                "隐私与权限" to "Quyền riêng tư",
-                "电脑版" to "Bản máy tính",
+                "隔空传送" to "Truyền file",
+
+                // Trang chủ ứng dụng WeType (Tiêu đề ngắn gọn để không bị cắt chữ)
+                "微信输入法" to "WeType",
+                "简洁、好用、打字快" to "Gọn nhẹ, mượt mà, gõ nhanh",
+                "功能" to "Tính năng",
+                "设置" to "Cài đặt",
+                "更多" to "Khác",
+                "开始录音" to "Bắt đầu ghi âm",
+                "录音精准转录，AI 自动总结" to "Chuyển giọng nói thành chữ & tóm tắt AI",
+                "实时将录音转化为清晰、可分享的内容" to "Chuyển ghi âm thành văn bản rõ ràng theo thời gian thực",
+                "跨设备发送图片、视频和文件" to "Gửi ảnh, video và tệp giữa các thiết bị",
+                "布局和显示" to "Hiển thị",
+                "数字键盘、上滑输入、候选字、高度调节等" to "Phím số, vuốt nhập, từ gợi ý, chiều cao phím",
+                "按键效果" to "Hiệu ứng",
+                "声音、触感、按键气泡" to "Âm thanh, độ rung, bong bóng phím",
+                "语音、手写找字等常用功能固定在工具栏" to "Ghim giọng nói, viết tay lên thanh công cụ",
+                "辅助输入" to "Hỗ trợ",
+                "回车键发送、智能加空格、英文首字母大写等" to "Enter gửi, tự thêm dấu cách, viết hoa đầu câu",
+                "跨设备粘贴同步" to "Đồng bộ",
+                "文字、图片跨设备粘贴，词库同步" to "Đồng bộ sao chép chữ, ảnh và từ điển",
+                "键盘管理" to "Bàn phím",
+                "全键盘、九宫格、手写五笔、双拼、笔画输入" to "QWERTY, 9 phím, viết tay, Ngũ Bút, Song Bính",
+                "设置长按空格启用语音" to "Cài đặt nhấn giữ dấu cách để nói",
+                "拼写 Plus" to "Gõ Plus",
+                "智能拼写、表情、颜文字等智能推荐" to "Gợi ý thông minh, biểu tượng cảm xúc",
+                "单机模式" to "Ngoại tuyến",
+                "无需联网，纯本地使用" to "Không cần mạng, dùng hoàn toàn ngoại tuyến",
+                "换机助手" to "Chuyển máy",
+                "同步个人词库、设置项、常用语等到新设备" to "Đồng bộ từ điển, cài đặt sang máy mới",
+                "隐私与权限" to "Quyền hạn",
+                "电脑版" to "Bản PC",
                 "关于" to "Giới thiệu",
-                "帮助与反馈" to "Trợ giúp & Phản hồi",
-                "微信输入法" to "Bàn phím WeType",
-                "简洁、好用、打字快" to "Gọn nhẹ, mượt mà, gõ nhanh"
+                "帮助与反馈" to "Trợ giúp",
+
+                // Các trang cài đặt chi tiết bên trong
+                "深色模式" to "Chế độ tối",
+                "跟随系统" to "Theo hệ thống",
+                "浅色模式" to "Chế độ sáng",
+                "全键盘 - 拼音分词键" to "Phím ngắt âm Pinyin",
+                "大写键" to "Phím Shift",
+                "分词键" to "Phím ngắt âm",
+                "拼音显示" to "Hiển thị Pinyin",
+                "显示在输入框" to "Trong ô nhập",
+                "显示在候选栏" to "Trên thanh gợi ý",
+                "键盘上显示表情键" to "Hiện phím Emoji trên bàn phím",
+                "键盘高度调节" to "Chỉnh chiều cao bàn phím",
+                "九宫格键盘 - 侧边栏" to "Thanh bên bàn phím 9 phím",
+                "拼音侧边栏" to "Thanh bên Pinyin",
+                "数字侧边栏" to "Thanh bên số",
+                "候选字大小" to "Cỡ chữ gợi ý",
+                "全键盘 - 数字输入" to "Nhập số trên bàn phím QWERTY",
+                "全键盘数字" to "Hàng số ngang",
+                "九宫格数字" to "Bảng số 9 ô",
+                "上滑输入数字和符号" to "Vuốt lên để nhập số & ký hiệu",
+                "数字和符号" to "Số và ký hiệu",
+                "仅数字" to "Chỉ số",
+                "声音" to "Âm thanh",
+                "触感强度" to "Độ rung phím",
+                "无" to "Tắt",
+                "弱" to "Nhẹ",
+                "较弱" to "Hơi nhẹ",
+                "适中" to "Vừa",
+                "较强" to "Khá mạnh",
+                "强" to "Mạnh",
+                "全键盘 - 按键气泡" to "Bong bóng nổi khi bấm phím",
+                "回车键发送" to "Dùng phím Enter để gửi",
+                "中文和数字间加空格" to "Thêm dấu cách giữa chữ & số",
+                "中文和英文间加空格" to "Thêm dấu cách giữa chữ Trung & Anh",
+                "验证码" to "Tự động điền mã OTP",
+                "英文键盘 - 首字母自动大写" to "Tự động viết hoa chữ đầu câu",
+                "双击空格输入句号" to "Nhấn đúp dấu cách để chèn dấu chấm",
+                "模糊拼音" to "Pinyin gần âm",
+                "英文键盘 - 单词自动改正" to "Tự động sửa lỗi chính tả",
+                "输入后联想" to "Gợi ý từ tiếp theo",
+                "主键盘" to "Bàn phím chính",
+                "编辑" to "Sửa",
+                "九宫格拼音" to "Pinyin 9 phím",
+                "全键盘拼音" to "Pinyin 26 phím",
+                "笔画键盘" to "Bàn phím nét chữ",
+                "手写键盘" to "Bàn phím viết tay",
+                "五笔键盘" to "Bàn phím Ngũ Bút",
+                "双拼键盘" to "Bàn phím Song Bính",
+                "键盘切换键" to "Phím chuyển đổi bàn phím",
+                "标点设置" to "Cài đặt dấu câu",
+                "智能添加标点" to "Tự động thêm dấu câu",
+                "语音个人词典" to "Từ điển giọng nói cá nhân",
+                "按住空格语音转文字" to "Nhấn giữ dấu cách để chuyển giọng nói",
+                "松手直接发送" to "Thả tay để gửi ngay",
+                "智能文字整理" to "Tự động sắp xếp văn bản thông minh",
+                "离线语音" to "Nhận diện giọng nói ngoại tuyến",
+                "已启用" to "Đã bật",
+                "当前已是最新版本" to "Bạn đang dùng phiên bản mới nhất",
+                "开启单机模式" to "Bật chế độ ngoại tuyến",
+                "扫一扫" to "Quét mã QR",
+                "传文件" to "Gửi tệp",
+                "查看匹配码" to "Xem mã ghép nối",
+                "关联设备" to "Liên kết thiết bị",
+                "本机" to "Thiết bị này"
             )
-            findMethod("android.widget.TextView") {
+                        findMethod("android.widget.TextView") {
                 name == "setText" && parameterTypes.size >= 1 &&
                     CharSequence::class.java.isAssignableFrom(parameterTypes.first())
             }.hookBefore { param ->
                 val raw = param.args.firstOrNull()?.toString()?.trim() ?: return@hookBefore
-                if (raw.isEmpty() || raw.length > 25) return@hookBefore
+                if (raw.isEmpty() || raw.length > 45) return@hookBefore
                 val vi = dict[raw]
-                if (vi != null) param.args[0] = vi
+                if (vi != null) {
+                    param.args[0] = vi
+                    val tv = param.thisObject as? android.widget.TextView ?: return@hookBefore
+                    tv.isSingleLine = false
+                    tv.maxLines = 2
+                    tv.ellipsize = null
+                    if (vi.length >= 8 && tv.textSize > 38f) {
+                        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tv.textSize * 0.82f)
+                    }
+                }
             }
-        }
-    }
 
     private fun installBaseImeHooks(forceTransparentBottomView: Boolean) {
         val injectorClass = loadClassOrNull("android.inputmethodservice.InputMethodServiceInjector")
