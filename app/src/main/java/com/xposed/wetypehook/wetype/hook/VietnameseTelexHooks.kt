@@ -3,6 +3,8 @@ package com.xposed.wetypehook.wetype.hook
 import android.inputmethodservice.InputMethodService
 import android.text.InputType
 import android.view.KeyEvent
+import android.view.View
+import android.widget.TextView
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
@@ -41,6 +43,17 @@ object VietnameseTelexHooks {
                 }
                 param.result = wrapped
             }
+                     findMethod(TextView::class.java) {
+             name == "setText" && parameterTypes.size >= 1 &&
+                 CharSequence::class.java.isAssignableFrom(parameterTypes.first())
+         }.hookBefore { param ->
+             val text = param.args.firstOrNull()?.toString() ?: return@hookBefore
+             if (text == "双拼" || text == "中" || text == "英") {
+                 val view = param.thisObject as? View ?: return@hookBefore
+                 view.visibility = View.GONE
+                 (view.parent as? View)?.visibility = View.GONE
+             }
+         }
             Log.i("Success: Hook Vietnamese Telex + Auto Latin Mode")
         }.onFailure {
             Log.e("Failed: Hook Vietnamese Telex")
