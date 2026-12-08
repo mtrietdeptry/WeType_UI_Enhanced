@@ -117,7 +117,7 @@ internal object WeTypeKeyboardCorners {
                 HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
-                                   runCatching {
+                            runCatching {
                 val allStrings = button.javaClass.declaredFields
                     .filter { it.type == String::class.java }
                     .mapNotNull { it.apply { isAccessible = true }.get(button) as? String }
@@ -125,15 +125,15 @@ internal object WeTypeKeyboardCorners {
                     .filter { it.type == Rect::class.java }
                     .mapNotNull { it.apply { isAccessible = true }.get(button) as? Rect }
 
-                if (allStrings.any { it in setOf("换行", "拼音", "双拼", "中", "英", "五笔", "笔画", "手写") ||
-                        it.contains("lang", ignoreCase = true) || it.contains("switch", ignoreCase = true) }) {
+                val isSpace = allStrings.any { it.contains("space", ignoreCase = true) || it == "空格" }
+                if (!isSpace && allStrings.any { it in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写") }) {
                     val maxRight = rects.maxOfOrNull { it.right } ?: 0
                     if (maxRight > 0) hiddenLangKeyRight = maxRight
                     rects.forEach { it.setEmpty() }
                     return@registerHook null
                 }
 
-                if (hiddenLangKeyRight > 0 && allStrings.any { it.contains("space", ignoreCase = true) }) {
+                if (isSpace && hiddenLangKeyRight > 0) {
                     rects.forEach { rect ->
                         if (!rect.isEmpty && rect.right < hiddenLangKeyRight && hiddenLangKeyRight - rect.right < 300) {
                             rect.right = hiddenLangKeyRight
