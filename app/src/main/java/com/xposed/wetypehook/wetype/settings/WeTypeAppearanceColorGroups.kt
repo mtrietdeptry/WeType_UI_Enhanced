@@ -36,7 +36,7 @@ object WeTypeAppearanceColorGroups {
     val groups: List<WeTypeAppearanceColorGroup> = listOf(
         WeTypeAppearanceColorGroup(
             id = "theme_color",
-            displayName = "品牌强调色",
+            displayName = "Màu nhấn thương hiệu",
             defaultColor = 0xFF23c891.toInt(),
             colorMode = WeTypeAppearanceColorMode.HueShift,
             colorResourceNames = setOf(
@@ -68,17 +68,17 @@ object WeTypeAppearanceColorGroups {
         ),
         WeTypeAppearanceColorGroup(
             id = CANDIDATE_COLOR_GROUP_ID,
-            displayName = "候选词强调色",
+            displayName = "Màu nhấn từ gợi ý",
             defaultColor = 0xFF23c891.toInt()
         ),
         WeTypeAppearanceColorGroup(
             id = ICON_COLOR_GROUP_ID,
-            displayName = "键盘图标颜色",
+           displayName = "Màu biểu tượng bàn phím",
             defaultColor = 0xFF23c891.toInt()
         ),
         WeTypeAppearanceColorGroup(
             id = LIGHT_KEY_COLOR_GROUP_ID,
-            displayName = "浅色模式按键色",
+          displayName = "Màu phím chế độ sáng",
             defaultColor = 0xABFFFFFF.toInt(),
             // Scope to the self-draw key fill resources only: normal/QWERTY keys ("white") and
             // special/function keys ("grey"). Resolved by stable R.color field names so it stays
@@ -88,7 +88,7 @@ object WeTypeAppearanceColorGroups {
         ),
         WeTypeAppearanceColorGroup(
             id = DARK_KEY_COLOR_GROUP_ID,
-            displayName = "深色模式按键色",
+            • displayName = "Màu phím chế độ tối",
             defaultColor = 0x2BEDEDED,
             colorResourceNames = setOf("ime_skin_dark_key_white_color", "ime_skin_dark_key_grey_color")
         )
