@@ -396,7 +396,7 @@ class MainHook : XposedModule() {
                 "字体滤镜" to "Kiểu chữ",
                 "隔空传送" to "Truyền file",
 
-                // Bảng Emoji & Sticker (Giữ nguyên cỡ chữ to cân đối)
+                // Bảng Emoji & Sticker
                 "表情符号与人物" to "Mặt cười & Con người",
                 "推荐表情" to "Nhãn dán đề xuất",
                 "动物与自然" to "Động vật & Thiên nhiên",
@@ -410,8 +410,8 @@ class MainHook : XposedModule() {
                 "描述表情图片..." to "Mô tả hình ảnh...",
                 "合成" to "Tạo ảnh",
 
-                // Trang chủ & Cài đặt chính (Siêu gọn cho ô vuông 2 cột)
-                "微信输入法" to "WeType",
+                // Trang chủ & Cài đặt chính (Ngắn gọn vừa khít 100% ô vuông)
+                "微信输入法" to "Bàn phím WeType",
                 "简洁、好用、打字快" to "Gọn nhẹ, mượt mà, gõ nhanh",
                 "功能" to "Tính năng",
                 "设置" to "Cài đặt",
@@ -419,13 +419,19 @@ class MainHook : XposedModule() {
                 "开始录音" to "Ghi âm",
                 "继续录音" to "Ghi tiếp",
                 "分享" to "Chia sẻ",
+                "录音转写内容" to "Bản ghi âm đã chuyển chữ",
+                "无录音转写内容" to "Chưa có bản ghi âm nào",
+                "删除该内容" to "Xóa nội dung này",
+                "删除后，内容无法恢复，已分享的链接也会失效" to "Sau khi xóa sẽ không thể khôi phục và liên kết đã chia sẻ sẽ hết hiệu lực",
+                "取消" to "Hủy",
+                "删除" to "Xóa",
                 "AI 实时总结中..." to "AI đang tóm tắt trực tiếp...",
                 "AI 总结全文中..." to "AI đang tóm tắt toàn văn...",
                 "完成后会提醒你查看" to "Sẽ thông báo cho bạn khi hoàn tất",
                 "退出页面、熄屏等操作不影响录音" to "Thoát trang hoặc tắt màn hình vẫn tiếp tục ghi âm",
                 "录音精准转写 · AI 实时总结" to "Chuyển giọng nói thành chữ · Tóm tắt AI",
-                "录音精准转录，AI 自动总结" to "Chuyển giọng nói thành chữ & tóm tắt AI",
-                "实时将录音转化为清晰、可分享的内容" to "Chuyển ghi âm thành văn bản rõ ràng theo thời gian thực",
+                "录音精准转录，AI 自动总结" to "Chuyển giọng nói & tóm tắt AI",
+                "实时将录音转化为清晰、可分享的内容" to "Chuyển ghi âm thành văn bản rõ ràng",
                 "跨设备发送图片、视频和文件" to "Gửi ảnh, video và tệp giữa các thiết bị",
                 "布局和显示" to "Hiển thị",
                 "数字键盘、上滑输入、候选字、高度调节等" to "Phím số, vuốt nhập, từ gợi ý, chiều cao phím",
@@ -437,14 +443,14 @@ class MainHook : XposedModule() {
                 "跨设备粘贴同步" to "Đồng bộ",
                 "文字、图片跨设备粘贴，词库同步" to "Đồng bộ sao chép chữ, ảnh và từ điển",
                 "键盘管理" to "Bàn phím",
-                "全键盘、九宫格、手写五笔、双拼、笔画输入" to "QWERTY, 9 phím, viết tay, Ngũ Bút, Song Bính",
+                "全键盘、九宫格、手写五笔、双拼、笔画输入" to "QWERTY, 9 phím, viết tay, Ngũ Bút",
                 "设置长按空格启用语音" to "Cài đặt nhấn giữ dấu cách để nói",
                 "拼写 Plus" to "Gõ Plus",
                 "拼写Plus" to "Gõ Plus",
                 "拼写Plus · 高效输入" to "Gõ Plus · Nhập liệu hiệu quả",
                 "智能拼写、表情、颜文字等智能推荐" to "Gợi ý thông minh, biểu tượng cảm xúc",
-                "单机模式" to "Ngoại tuyến",
-                "无需联网，纯本地使用" to "Không cần mạng, dùng hoàn toàn ngoại tuyến",
+                "单机模式" to "Offline",
+                "无需联网，纯本地使用" to "Không cần mạng, dùng ngoại tuyến",
                 "换机助手" to "Chuyển máy",
                 "同步个人词库、设置项、常用语等到新设备" to "Đồng bộ từ điển, cài đặt sang máy mới",
                 "隐私与权限" to "Quyền hạn",
@@ -475,7 +481,7 @@ class MainHook : XposedModule() {
                 "数字和符号" to "Số & ký hiệu",
                 "仅数字" to "Chỉ số",
                 "声音" to "Âm thanh",
-                "系统处于震动模式，你不会听到按键声音。" to "Hệ thống đang ở chế độ rung, bạn sẽ không nghe thấy âm thanh phím.",
+                "系统处于震动模式，你不会听到按键声音。" to "Máy đang ở chế độ rung nên không phát âm thanh phím.",
                 "触感强度" to "Độ rung phím",
                 "无" to "Tắt",
                 "弱" to "Nhẹ",
@@ -488,7 +494,7 @@ class MainHook : XposedModule() {
                 "中文和数字间加空格" to "Thêm cách giữa chữ & số",
                 "中文和英文间加空格" to "Thêm cách giữa Trung & Anh",
                 "验证码" to "Tự động điền mã OTP",
-                "启用此功能需开启相应系统权限 >" to "Cần cấp quyền hệ thống tương ứng để bật >",
+                "启用此功能需开启相应系统权限 >" to "Cần cấp quyền hệ thống để bật >",
                 "英文键盘 - 首字母自动大写" to "Tự viết hoa đầu câu",
                 "双击空格输入句号" to "Nhấn đúp cách chèn dấu chấm",
                 "模糊拼音" to "Pinyin gần âm",
@@ -507,38 +513,39 @@ class MainHook : XposedModule() {
                 "智能添加标点" to "Tự thêm dấu",
                 "语音个人词典" to "Từ điển giọng nói",
                 "按住空格语音转文字" to "Nhấn giữ cách để nói",
-                "开启后，长按空格键可语音转文字" to "Khi bật, nhấn giữ phím cách để chuyển giọng nói thành chữ",
+                "开启后，长按空格键可语音转文字" to "Nhấn giữ phím cách để chuyển giọng nói thành chữ",
                 "松手直接发送" to "Thả tay để gửi ngay",
-                "松手后，将直接发送语音转文字内容" to "Sau khi thả tay, nội dung giọng nói sẽ được gửi ngay",
+                "松手后，将直接发送语音转文字内容" to "Thả tay ra sẽ gửi ngay nội dung vừa nói",
                 "智能文字整理" to "Tự sắp xếp văn bản",
                 "自动分段分点、理顺逻辑、去口水词" to "Tự chia đoạn, sắp xếp ý và lọc từ thừa",
                 "离线语音" to "Giọng nói ngoại tuyến",
                 "网络不好也能正常语音转文字" to "Chuyển giọng nói thành chữ ngay cả khi mạng yếu",
-                "支持中文、英文及多种方言自由说" to "Hỗ trợ nói tự do tiếng Trung, tiếng Anh và nhiều phương ngữ",
-                "连续输入不限时⻓，超长会议轻松记" to "Nhập liên tục không giới hạn thời gian, dễ ghi chú họp dài",
-                "支持离线语音，网络不好也能用" to "Hỗ trợ giọng nói ngoại tuyến, dùng tốt ngay cả khi mạng yếu",
-                "语音中直接说修改要求，自动帮你改" to "Nói trực tiếp yêu cầu chỉnh sửa khi đang đọc, AI sẽ tự sửa",
+                "支持中文、英文及多种方言自由说" to "Hỗ trợ nói tự do tiếng Trung, tiếng Anh và phương ngữ",
+                "连续输入不限时⻓，超长会议轻松记" to "Nhập liên tục không giới hạn thời gian ghi chú",
+                "连续输入不限时长，超长会议轻松记" to "Nhập liên tục không giới hạn thời gian ghi chú",
+                "支持离线语音，网络不好也能用" to "Hỗ trợ giọng nói ngoại tuyến khi mạng yếu",
+                "语音中直接说修改要求，自动帮你改" to "Nói yêu cầu chỉnh sửa khi đọc, AI sẽ tự sửa",
                 "已启用" to "Đã bật",
                 "当前已是最新版本" to "Bạn đang dùng phiên bản mới nhất",
-                "无需联网，单机离线使用" to "Không cần kết nối mạng, sử dụng ngoại tuyến",
-                "确保高效输入，打字效率不降..." to "Đảm bảo nhập liệu mượt mà, tốc độ gõ không giảm",
-                "不支持跨设备等联网功能" to "Không hỗ trợ đồng bộ đa thiết bị và tính năng cần mạng",
+                "无需联网，单机离线使用" to "Không cần mạng, dùng hoàn toàn ngoại tuyến",
+                "确保高效输入，打字效率不降..." to "Đảm bảo nhập liệu mượt mà, tốc độ không giảm",
+                "不支持跨设备等联网功能" to "Không hỗ trợ đồng bộ đa thiết bị cần mạng",
                 "开启单机模式" to "Bật chế độ ngoại tuyến",
-                "启用单机模式需额外下载词库和离线语音模型到本地" to "Cần tải thêm bộ từ điển và mô hình giọng nói ngoại tuyến về máy",
+                "启用单机模式需额外下载词库和离线语音模型到本地" to "Cần tải thêm bộ từ điển và mô hình giọng nói về máy",
                 "跨设备粘贴传送" to "Đồng bộ & Truyền dữ liệu",
                 "跨设备复制粘贴" to "Sao chép dán đa thiết bị",
-                "复制文字、图片后，关联设备可粘贴" to "Sau khi sao chép chữ hoặc ảnh, thiết bị liên kết có thể dán ngay",
+                "复制文字、图片后，关联设备可粘贴" to "Sao chép chữ hoặc ảnh, thiết bị liên kết có thể dán",
                 "同步个人词库" to "Đồng bộ từ điển",
-                "关联设备可同步个人词库" to "Các thiết bị liên kết có thể đồng bộ từ điển cá nhân",
+                "关联设备可同步个人词库" to "Thiết bị liên kết có thể đồng bộ từ điển cá nhân",
                 "同步常用语" to "Đồng bộ mẫu câu",
-                "关联设备可同步常用语的内容" to "Các thiết bị liên kết có thể đồng bộ nội dung mẫu câu",
+                "关联设备可同步常用语的内容" to "Thiết bị liên kết có thể đồng bộ nội dung mẫu câu",
                 "AI 录音笔同步" to "Đồng bộ ghi âm AI",
-                "关联设备之间可同步历史录音总结" to "Đồng bộ lịch sử tóm tắt ghi âm giữa các thiết bị liên kết",
+                "关联设备之间可同步历史录音总结" to "Đồng bộ lịch sử tóm tắt ghi âm giữa các thiết bị",
                 "关联我的其他设备" to "Liên kết thiết bị khác",
                 "关联后即可互传文件" to "Sau khi liên kết có thể truyền tệp qua lại",
                 "去关联" to "Liên kết",
                 "传给其他人" to "Gửi cho người khác",
-                "无需流量，快速收发照片、视频和文件" to "Không tốn dữ liệu di động, gửi nhận nhanh ảnh, video và tệp",
+                "无需流量，快速收发照片、视频和文件" to "Không tốn dữ liệu di động, gửi nhận nhanh ảnh và tệp",
                 "扫一扫" to "Quét QR",
                 "传文件" to "Gửi tệp",
                 "查看匹配码" to "Mã ghép nối",
@@ -547,7 +554,7 @@ class MainHook : XposedModule() {
                 "打开另一台设备" to "Mở trên thiết bị khác",
                 "扫描以上二维码进行同步" to "Quét mã QR phía trên để đồng bộ",
                 "在另外一台设备中的「最新版本微信输入法 App → 换机助手 → 扫一扫」扫描该二维码" to "Trên thiết bị kia, mở «WeType → Chuyển máy → Quét QR» để quét mã này",
-                "本次将同步两部设备的个人词库、基础设置、常用语、功能使用记录、关联的跨设备等" to "Quá trình này sẽ đồng bộ từ điển cá nhân, cài đặt, mẫu câu và thiết bị liên kết",
+                "本次将同步两部设备的个人词库、基础设置、常用语、功能使用记录、关联的跨设备等" to "Đồng bộ từ điển cá nhân, cài đặt, mẫu câu và thiết bị liên kết",
                 "智能拼写" to "Đánh vần thông minh",
                 "精准匹配候选词，打字更高效" to "Khớp từ gợi ý chính xác, gõ nhanh và hiệu quả hơn",
                 "快捷分享书影音、小程序等内容" to "Chia sẻ nhanh sách, phim, nhạc và tiện ích nhỏ",
@@ -592,7 +599,9 @@ class MainHook : XposedModule() {
             }.hookBefore { param ->
                 val raw = param.args.firstOrNull()?.toString()?.trim() ?: return@hookBefore
                 if (raw.isEmpty() || raw.length > 120) return@hookBefore
-                val vi = dict[raw] ?: if (raw.startsWith("试一试：")) "Thử ngay: Gõ chữ để tạo nhãn dán" else null
+                // Chuan hoa ky tu xuong dong an \n de bat trung 100% cac chuoi 2 dong
+                val normalized = raw.replace("\n", "").replace("\r", "").trim()
+                val vi = dict[raw] ?: dict[normalized] ?: if (normalized.startsWith("试一试：")) "Thử ngay: Gõ chữ để tạo nhãn dán" else null
                 if (vi != null) {
                     param.args[0] = vi
                     val tv = param.thisObject as? android.widget.TextView ?: return@hookBefore
@@ -603,27 +612,29 @@ class MainHook : XposedModule() {
                         tv.ellipsize = null
                         return@hookBefore
                     }
-                    // Tieu de & o vuong (<= 38 ky tu): khoa 1 dong & thu nho co chu de vua khit khung
-                    if (vi.length <= 38) {
+                    // Tieu de & nut bam (<= 36 ky tu): khoa 1 dong & thu nho co chu de vua khit khung
+                    if (vi.length <= 36) {
                         tv.isSingleLine = true
                         tv.maxLines = 1
                         tv.ellipsize = android.text.TextUtils.TruncateAt.END
-                        if (vi.length >= 4 && tv.textSize > 26f) {
+                        if (vi.length >= 4 && tv.textSize > 24f) {
                             val scale = when {
-                                vi.length >= 26 -> 0.70f
-                                vi.length >= 16 -> 0.76f
-                                vi.length >= 8 -> 0.80f
-                                else -> 0.84f
+                                vi.length >= 26 -> 0.68f
+                                vi.length >= 16 -> 0.74f
+                                vi.length >= 8 -> 0.78f
+                                else -> 0.82f
                             }
                             tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tv.textSize * scale)
                         }
+
                     } else {
-                        // Mo ta dai: xuong dong gon gang & thu nho co chu
+                        // Mo ta dai: thu nho co chu & giam gian dong de khong bao gio bi che nua duoi
                         tv.isSingleLine = false
-                        tv.maxLines = 4
-                        tv.ellipsize = null
-                        if (tv.textSize > 26f) {
-                            tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tv.textSize * 0.82f)
+                        tv.maxLines = 3
+                        tv.ellipsize = android.text.TextUtils.TruncateAt.END
+                        tv.setLineSpacing(0f, 0.82f)
+                        if (tv.textSize > 24f) {
+                            tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tv.textSize * 0.72f)
                         }
                     }
                 }
