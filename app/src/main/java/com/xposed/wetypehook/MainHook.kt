@@ -368,6 +368,19 @@ class MainHook : XposedModule() {
                 "语音按钮" to "Nút giọng nói",
                 "优化键盘" to "Tối ưu phím",
                 "定制表情" to "Tùy chỉnh Emoji",
+                // Bảng Emoji & Tạo Sticker
+                "表情符号与人物" to "Mặt cười & Con người",
+                "推荐表情" to "Nhãn dán đề xuất",
+                "动物与自然" to "Động vật & Thiên nhiên",
+                "食物与饮料" to "Đồ ăn & Thức uống",
+                "活动与地点" to "Hoạt động & Địa điểm",
+                "符号" to "Ký hiệu",
+                "旗帜" to "Cờ các nước",
+                "显示表情键" to "Hiện phím Emoji",
+                "关闭" to "Đóng",
+                "输入表情文字..." to "Nhập chữ lên ảnh...",
+                "描述表情图片..." to "Mô tả hình ảnh...",
+                "合成" to "Tạo ảnh"
                 "语音转文字" to "Giọng nói",
                 "表情" to "Biểu tượng",
                 "键盘选择" to "Chọn phím",
@@ -576,7 +589,7 @@ class MainHook : XposedModule() {
                         tv.isSingleLine = true
                         tv.maxLines = 1
                         tv.ellipsize = android.text.TextUtils.TruncateAt.END
-                        if (vi.length >= 9 && tv.textSize > 34f) {
+                        if (vi.length >= 9 && tv.textSize > 32f) {
                             val scale = if (vi.length >= 15) 0.76f else 0.84f
                             tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tv.textSize * scale)
                         }
