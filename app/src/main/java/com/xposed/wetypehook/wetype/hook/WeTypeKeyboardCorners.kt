@@ -26,6 +26,7 @@ internal object WeTypeKeyboardCorners {
     // Keep module instances off host ThreadLocalMaps so old generations can be collected.
     private val renderStates = WeakHashMap<Thread, RenderState>()
 
+    private var hiddenLangKeyRight = 0
     private fun renderState(): RenderState = synchronized(renderStates) {
         renderStates.getOrPut(Thread.currentThread()) { RenderState() }
     }
@@ -116,19 +117,28 @@ internal object WeTypeKeyboardCorners {
                 HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
-                        runCatching {
-                val mainTextField = button.javaClass.declaredFields.firstOrNull { it.type == String::class.java }
-                    ?.apply { isAccessible = true }
-                val textVal = mainTextField?.get(button) as? String
+                                   runCatching {
                 val allStrings = button.javaClass.declaredFields
                     .filter { it.type == String::class.java }
                     .mapNotNull { it.apply { isAccessible = true }.get(button) as? String }
+                val rects = button.javaClass.declaredFields
+                    .filter { it.type == Rect::class.java }
+                    .mapNotNull { it.apply { isAccessible = true }.get(button) as? Rect }
+
                 if (allStrings.any { it in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写") ||
                         it.contains("lang", ignoreCase = true) || it.contains("switch", ignoreCase = true) }) {
-                    button.javaClass.declaredFields
-                        .filter { it.type == Rect::class.java }
-                        .forEach { (it.apply { isAccessible = true }.get(button) as? Rect)?.setEmpty() }
+                    val maxRight = rects.maxOfOrNull { it.right } ?: 0
+                    if (maxRight > 0) hiddenLangKeyRight = maxRight
+                    rects.forEach { it.setEmpty() }
                     return@registerHook null
+                }
+
+                if (hiddenLangKeyRight > 0 && allStrings.any { it.contains("space", ignoreCase = true) }) {
+                    rects.forEach { rect ->
+                        if (!rect.isEmpty && rect.right < hiddenLangKeyRight && hiddenLangKeyRight - rect.right < 300) {
+                            rect.right = hiddenLangKeyRight
+                        }
+                    }
                 }
             }
             val state = renderState()
