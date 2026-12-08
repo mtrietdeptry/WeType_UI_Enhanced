@@ -15,7 +15,7 @@ import java.util.WeakHashMap
 object VietnameseTelexHooks {
     private val wrappedConnections = WeakHashMap<InputConnection, TelexInputConnection>()
 
-    fun hook(sourcePackage: String) {
+        fun hook(sourcePackage: String) {
         runCatching {
             findMethod("android.inputmethodservice.InputMethodService") {
                 name == "getCurrentInputConnection" && parameterTypes.isEmpty()
@@ -28,15 +28,6 @@ object VietnameseTelexHooks {
                     wrappedConnections.getOrPut(original) { TelexInputConnection(original) }
                 }
                 param.result = wrapped
-            }
-                                 findMethod("android.inputmethodservice.InputMethodService") {
-                name == "onStartInputView" && parameterTypes.size == 2
-            }.hookAfter { param ->
-                val service = param.thisObject as? InputMethodService ?: return@hookAfter
-                if (service.packageName != sourcePackage) return@hookAfter
-                val rootView = service.window?.window?.decorView ?: return@hookAfter
-                rootView.postDelayed({ autoSwitchToEnglish(rootView) }, 100L)
-                rootView.postDelayed({ autoSwitchToEnglish(rootView) }, 300L)
             }
             Log.i("Success: Hook Vietnamese Telex InputConnection")
         }.onFailure {
