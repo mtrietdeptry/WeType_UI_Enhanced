@@ -287,8 +287,14 @@ object VietnameseTelexHooks {
             return null
         }
 
-        private fun applyTone(word: String, targetTone: Int): String? {
+                private fun applyTone(word: String, targetTone: Int): String? {
             val chars = word.toCharArray()
+            val firstLower = chars.firstOrNull()?.lowercaseChar()
+            // Khong bo dau cho tu tieng Anh bat dau bang f, w, j, z (vi du: form, word, jazz)
+            if (firstLower == 'f' || firstLower == 'w' || firstLower == 'j' || firstLower == 'z') {
+                return null
+            }
+
             val tempIndices = IntArray(chars.size)
             var count = 0
             for (i in chars.indices) {
@@ -323,6 +329,7 @@ object VietnameseTelexHooks {
 
         private fun chooseToneTarget(chars: CharArray, vowelIndices: IntArray): Int {
             if (vowelIndices.size == 1) return vowelIndices.first()
+            // Uu tien 1: Nguyen am co dau phu (ă, â, ê, ô, ơ, ư) -> sua loi "bữa" thanh "buẵ"
             for (idx in vowelIndices) {
                 val base = charToBaseAndTone[chars[idx]]!!.first
                 if (base !in baseVowels) return idx
