@@ -334,12 +334,17 @@ object VietnameseTelexHooks {
             return String(chars)
         }
 
-        private fun chooseToneTarget(chars: CharArray, vowelIndices: IntArray): Int {
+                private fun chooseToneTarget(chars: CharArray, vowelIndices: IntArray): Int {
             if (vowelIndices.size == 1) return vowelIndices.first()
-            // Uu tien 1: Nguyen am co dau phu (ă, â, ê, ô, ơ, ư) -> sua loi "bữa" thanh "buẵ"
+            // Luon uu tien dat dau thanh len nguyen am co mu/moc (ă, â, ê, ô, ơ, ư)
             for (idx in vowelIndices) {
                 val base = charToBaseAndTone[chars[idx]]!!.first
-                if (base !in baseVowels) return idx
+                if (base == 'ă' || base == 'Ă' || base == 'â' || base == 'Â' ||
+                    base == 'ê' || base == 'Ê' || base == 'ô' || base == 'Ô' ||
+                    base == 'ơ' || base == 'Ơ' || base == 'ư' || base == 'Ư'
+                ) {
+                    return idx
+                }
             }
             val lastVowelPos = vowelIndices.last()
             if (lastVowelPos < chars.lastIndex) {
@@ -347,5 +352,4 @@ object VietnameseTelexHooks {
             }
             return vowelIndices[vowelIndices.size - 2]
         }
-    }
-}
+
