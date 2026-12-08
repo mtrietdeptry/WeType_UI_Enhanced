@@ -1,9 +1,6 @@
 package com.xposed.wetypehook.wetype.hook
 
 import android.inputmethodservice.InputMethodService
-import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
 import android.view.KeyEvent
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
@@ -15,7 +12,7 @@ import java.util.WeakHashMap
 object VietnameseTelexHooks {
     private val wrappedConnections = WeakHashMap<InputConnection, TelexInputConnection>()
 
-        fun hook(sourcePackage: String) {
+    fun hook(sourcePackage: String) {
         runCatching {
             findMethod("android.inputmethodservice.InputMethodService") {
                 name == "getCurrentInputConnection" && parameterTypes.isEmpty()
@@ -29,25 +26,6 @@ object VietnameseTelexHooks {
                 }
                 param.result = wrapped
             }
-                        findMethod("android.app.SharedPreferencesImpl") {
-                name == "getBoolean" && parameterTypes.size == 2
-            }.hookAfter { param ->
-                val key = param.args[0]?.toString()?.lowercase() ?: return@hookAfter
-                if (key.contains("english") || key.contains("en_mode") || key.contains("is_en")) {
-                    param.result = true
-                } else if (key.contains("chinese") || key.contains("pinyin_default")) {
-                    param.result = false
-                }
-            }
-
-            findMethod("android.app.SharedPreferencesImpl") {
-                name == "getInt" && parameterTypes.size == 2
-            }.hookAfter { param ->
-                val key = param.args[0]?.toString()?.lowercase() ?: return@hookAfter
-                if (key == "keyboard_mode" || key == "input_mode" || key == "default_keyboard_type") {
-                    param.result = 1
-                }
-            }
             Log.i("Success: Hook Vietnamese Telex InputConnection")
         }.onFailure {
             Log.e("Failed: Hook Vietnamese Telex InputConnection")
@@ -55,31 +33,6 @@ object VietnameseTelexHooks {
         }
     }
 
-    private fun autoSwitchToEnglish(view: View): Boolean {
-        val desc = view.contentDescription?.toString().orEmpty().lowercase()
-        val text = (view as? TextView)?.text?.toString().orEmpty().trim()
-        val isSwitchToEn = desc.contains("切换英文") || desc.contains("英文键盘") ||
-            desc.contains("chuyển sang tiếng anh") || desc.contains("bàn phím tiếng anh") ||
-            desc.contains("switch to english") || text == "中" || text == "中/英"
-        if (isSwitchToEn && view.isShown) {
-            var target: View? = view
-            while (target != null && !target.isClickable) {
-                target = target.parent as? View
-            }
-            if (target != null && target.isClickable) {
-                target.performClick()
-                return true
-            }
-            view.performClick()
-            return true
-        }
-        if (view is ViewGroup) {
-            for (i in 0 until view.childCount) {
-                if (autoSwitchToEnglish(view.getChildAt(i))) return true
-            }
-        }
-        return false
-    }
     private class TelexInputConnection(target: InputConnection) : InputConnectionWrapper(target, true) {
         private val buffer = StringBuilder()
         private var lastRawChar: Char? = null
@@ -119,6 +72,7 @@ object VietnameseTelexHooks {
                 return super.commitText(text, newCursorPosition)
             }
         }
+
         override fun deleteSurroundingText(beforeLength: Int, afterLength: Int): Boolean {
             if (beforeLength > 0 && afterLength == 0 && buffer.isNotEmpty()) {
                 val removeCount = beforeLength.coerceAtMost(buffer.length)
@@ -162,7 +116,6 @@ object VietnameseTelexHooks {
             lastRawChar = null
         }
     }
-
     private object TelexEngine {
         private val baseVowels = "aeiouyAEIOUY"
         private val toneTable = mapOf(
@@ -199,6 +152,7 @@ object VietnameseTelexHooks {
         }
 
         private val toneKeys = mapOf('s' to 1, 'f' to 2, 'r' to 3, 'x' to 4, 'j' to 5, 'z' to 0)
+
         fun processChar(word: String, ch: Char, lastRaw: Char?): String? {
             if (word.isEmpty()) {
                 if (ch.lowercaseChar() == 'w') return if (ch.isUpperCase()) "Ư" else "ư"
