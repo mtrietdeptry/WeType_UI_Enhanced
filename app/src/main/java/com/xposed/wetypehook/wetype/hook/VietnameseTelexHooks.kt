@@ -31,7 +31,7 @@ object VietnameseTelexHooks {
                 }
             }
 
-            findMethod("android.inputmethodservice.InputMethodService") {
+                        findMethod("android.inputmethodservice.InputMethodService") {
                 name == "getCurrentInputConnection" && parameterTypes.isEmpty()
             }.hookAfter { param ->
                 val service = param.thisObject as? InputMethodService ?: return@hookAfter
@@ -43,22 +43,13 @@ object VietnameseTelexHooks {
                 }
                 param.result = wrapped
             }
-             name == "setText" && parameterTypes.size >= 1 &&
-                 CharSequence::class.java.isAssignableFrom(parameterTypes.first())
-         }.hookBefore { param ->
-             val text = param.args.firstOrNull()?.toString() ?: return@hookBefore
-             if (text == "双拼" || text == "中" || text == "英") {
-                 val view = param.thisObject as? View ?: return@hookBefore
-                 view.visibility = View.GONE
-                 (view.parent as? View)?.visibility = View.GONE
-             }
-         }
             Log.i("Success: Hook Vietnamese Telex + Auto Latin Mode")
         }.onFailure {
             Log.e("Failed: Hook Vietnamese Telex")
             Log.i(it)
         }
     }
+
     private class TelexInputConnection(target: InputConnection) : InputConnectionWrapper(target, true) {
         private val buffer = StringBuilder()
         private var lastRawChar: Char? = null
