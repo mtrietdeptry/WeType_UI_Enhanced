@@ -357,11 +357,18 @@ class MainHook : XposedModule() {
         HookEnvironment.withHookScope("wetype.toolbar-icon") { WeTypeResourceHooks.hookToolbarIconBackground() }
         HookEnvironment.withHookScope("wetype.vietnamese-telex") { VietnameseTelexHooks.hook(sourcePackage) }
                 HookEnvironment.withHookScope("wetype.ui-translate") {
+            val emojiTabTitles = setOf(
+                "Mặt cười & Con người", "Nhãn dán đề xuất", "Động vật & Thiên nhiên",
+                "Đồ ăn & Thức uống", "Hoạt động & Địa điểm", "Ký hiệu", "Cờ các nước"
+            )
             val dict = mapOf(
                 // Cử chỉ & thanh công cụ
                 "上滑清空" to "Vuốt lên xóa",
                 "下滑撤回" to "Vuốt xuống hoàn tác",
-                "点击下方图标，固定在工具栏" to "Chạm vào biểu tượng bên dưới để ghim",
+                "收起键盘" to "Thu gọn phím",
+                "点击下方图标 · 固定在工具栏" to "Chạm biểu tượng dưới để ghim",
+                "点击下方图标，固定在工具栏" to "Chạm biểu tượng dưới để ghim",
+                "快速使用复制内容" to "Dùng nhanh nội dung đã chép",
                 "最近使用" to "Gần đây",
                 "常用功能" to "Hay dùng",
                 "语音输入" to "Giọng nói",
@@ -372,7 +379,7 @@ class MainHook : XposedModule() {
                 "表情" to "Biểu tượng",
                 "键盘选择" to "Chọn phím",
                 "定制工具栏" to "Công cụ",
-                "剪贴板" to "Bộ nhớ tạm",
+                "剪贴板" to "Sao chép",
                 "常用语" to "Mẫu câu",
                 "手写找字" to "Viết tay",
                 "AI 录音笔" to "Ghi âm AI",
@@ -389,7 +396,7 @@ class MainHook : XposedModule() {
                 "字体滤镜" to "Kiểu chữ",
                 "隔空传送" to "Truyền file",
 
-                // Bảng Emoji & Sticker
+                // Bảng Emoji & Sticker (Giữ nguyên cỡ chữ to cân đối)
                 "表情符号与人物" to "Mặt cười & Con người",
                 "推荐表情" to "Nhãn dán đề xuất",
                 "动物与自然" to "Động vật & Thiên nhiên",
@@ -403,14 +410,14 @@ class MainHook : XposedModule() {
                 "描述表情图片..." to "Mô tả hình ảnh...",
                 "合成" to "Tạo ảnh",
 
-                // Trang chủ & Cài đặt chính (Ngắn gọn 1 dòng để không bị cắt)
+                // Trang chủ & Cài đặt chính (Siêu gọn cho ô vuông 2 cột)
                 "微信输入法" to "WeType",
                 "简洁、好用、打字快" to "Gọn nhẹ, mượt mà, gõ nhanh",
                 "功能" to "Tính năng",
                 "设置" to "Cài đặt",
                 "更多" to "Khác",
-                "开始录音" to "Bắt đầu ghi âm",
-                "继续录音" to "Tiếp tục ghi",
+                "开始录音" to "Ghi âm",
+                "继续录音" to "Ghi tiếp",
                 "分享" to "Chia sẻ",
                 "AI 实时总结中..." to "AI đang tóm tắt trực tiếp...",
                 "AI 总结全文中..." to "AI đang tóm tắt toàn văn...",
@@ -442,7 +449,7 @@ class MainHook : XposedModule() {
                 "同步个人词库、设置项、常用语等到新设备" to "Đồng bộ từ điển, cài đặt sang máy mới",
                 "隐私与权限" to "Quyền hạn",
                 "电脑版" to "Bản PC",
-                "关于" to "Giới thiệu",
+                "关于" to "Thông tin",
                 "帮助与反馈" to "Trợ giúp",
 
                                 // Các trang chi tiết: Hiển thị, Hiệu ứng, Bàn phím, Giọng nói, Đồng bộ, Gõ Plus, Trợ giúp
@@ -509,7 +516,7 @@ class MainHook : XposedModule() {
                 "网络不好也能正常语音转文字" to "Chuyển giọng nói thành chữ ngay cả khi mạng yếu",
                 "支持中文、英文及多种方言自由说" to "Hỗ trợ nói tự do tiếng Trung, tiếng Anh và nhiều phương ngữ",
                 "连续输入不限时⻓，超长会议轻松记" to "Nhập liên tục không giới hạn thời gian, dễ ghi chú họp dài",
-                "支持离线语音，网络不好也能用" to "Hỗ trợ giọng nói ngoại tuyến, dùng tốt khi mạng yếu",
+                "支持离线语音，网络不好也能用" to "Hỗ trợ giọng nói ngoại tuyến, dùng tốt ngay cả khi mạng yếu",
                 "语音中直接说修改要求，自动帮你改" to "Nói trực tiếp yêu cầu chỉnh sửa khi đang đọc, AI sẽ tự sửa",
                 "已启用" to "Đã bật",
                 "当前已是最新版本" to "Bạn đang dùng phiên bản mới nhất",
@@ -589,26 +596,34 @@ class MainHook : XposedModule() {
                 if (vi != null) {
                     param.args[0] = vi
                     val tv = param.thisObject as? android.widget.TextView ?: return@hookBefore
-                    // Tieu de & nut bam (<= 38 ky tu): khoa 1 dong duy nhat & tu thu nho co chu de khong bao gio bi roi nua chu xuong duoi
+                    // Giu nguyen co chu to can doi cho ten tab Emoji
+                    if (vi in emojiTabTitles) {
+                        tv.isSingleLine = true
+                        tv.maxLines = 1
+                        tv.ellipsize = null
+                        return@hookBefore
+                    }
+                    // Tieu de & o vuong (<= 38 ky tu): khoa 1 dong & thu nho co chu de vua khit khung
                     if (vi.length <= 38) {
                         tv.isSingleLine = true
                         tv.maxLines = 1
                         tv.ellipsize = android.text.TextUtils.TruncateAt.END
-                        if (vi.length >= 8 && tv.textSize > 30f) {
+                        if (vi.length >= 4 && tv.textSize > 26f) {
                             val scale = when {
-                                vi.length >= 26 -> 0.72f
-                                vi.length >= 16 -> 0.78f
-                                else -> 0.85f
+                                vi.length >= 26 -> 0.70f
+                                vi.length >= 16 -> 0.76f
+                                vi.length >= 8 -> 0.80f
+                                else -> 0.84f
                             }
                             tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tv.textSize * scale)
                         }
                     } else {
-                        // Mo ta dai: tu xuong dong gon gang & thu nho co chu
+                        // Mo ta dai: xuong dong gon gang & thu nho co chu
                         tv.isSingleLine = false
                         tv.maxLines = 4
                         tv.ellipsize = null
-                        if (tv.textSize > 30f) {
-                            tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tv.textSize * 0.84f)
+                        if (tv.textSize > 26f) {
+                            tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tv.textSize * 0.82f)
                         }
                     }
                 }
