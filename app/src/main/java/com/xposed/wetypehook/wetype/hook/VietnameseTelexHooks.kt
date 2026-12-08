@@ -3,8 +3,6 @@ package com.xposed.wetypehook.wetype.hook
 import android.inputmethodservice.InputMethodService
 import android.text.InputType
 import android.view.KeyEvent
-import android.view.View
-import android.widget.TextView
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
@@ -24,14 +22,14 @@ object VietnameseTelexHooks {
             }.hookBefore { param ->
                 val service = param.thisObject as? InputMethodService ?: return@hookBefore
                 if (service.packageName != sourcePackage) return@hookBefore
-                                val info = param.args.firstOrNull() as? EditorInfo ?: return@hookBefore
+                val info = param.args.firstOrNull() as? EditorInfo ?: return@hookBefore
                 val inputClass = info.inputType and InputType.TYPE_MASK_CLASS
                 if (inputClass == InputType.TYPE_CLASS_TEXT || inputClass == 0) {
                     info.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
                 }
             }
 
-                        findMethod("android.inputmethodservice.InputMethodService") {
+            findMethod("android.inputmethodservice.InputMethodService") {
                 name == "getCurrentInputConnection" && parameterTypes.isEmpty()
             }.hookAfter { param ->
                 val service = param.thisObject as? InputMethodService ?: return@hookAfter
