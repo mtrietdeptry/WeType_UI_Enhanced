@@ -354,9 +354,10 @@ class MainHook : XposedModule() {
         HookEnvironment.withHookScope("wetype.activity-result") { hookWeTypeActivityResultEntry() }
         HookEnvironment.withHookScope("wetype.about-entry") { hookWeTypeAboutLogoEntry() }
         HookEnvironment.withHookScope("wetype.keyboard-logo") { WeTypeResourceHooks.hookKeyboardLogo() }
-        HookEnvironment.withHookScope("wetype.toolbar-icon") { WeTypeResourceHooks.hookToolbarIconBackground() }
+         HookEnvironment.withHookScope("wetype.toolbar-icon") { WeTypeResourceHooks.hookToolbarIconBackground() }
         HookEnvironment.withHookScope("wetype.vietnamese-telex") { VietnameseTelexHooks.hook(sourcePackage) }
         HookEnvironment.withHookScope("wetype.ui-translate") {
+            val emojiTabTitles = setOf(
             VietnameseTelexHooks.hook(sourcePackage)
             findMethod("android.widget.EditText") {
                 name == "onCreateInputConnection" && parameterTypes.size == 1
