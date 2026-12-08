@@ -277,12 +277,17 @@ internal object WeTypeKeyboardSymbols {
                     if (resourceId == 0) "" else runCatching { resources.getResourceEntryName(resourceId) }.getOrDefault("")
                 }
             }
-                        val rawMainText = mainText.invoke(button) as String
-            if (rawMainText == "拼音" || rawMainText == "双拼" || rawMainText == "中" || rawMainText == "英") {
+                                    val rawKeyId = keyId.invoke(keyData.invoke(button)) as String
+            val rawMainText = mainText.invoke(button) as String
+            val rawFloatText = floatText.invoke(button) as String
+            val chineseLabels = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写")
+            if (rawMainText in chineseLabels || rawFloatText in chineseLabels ||
+                rawKeyId.contains("lang", ignoreCase = true) || rawKeyId.contains("switch", ignoreCase = true)
+            ) {
                 return WeTypeKeyAppearance.Empty
             }
             val appearance = resolveWeTypeKeyAppearance(
-                keyId.invoke(keyData.invoke(button)) as String,
+                rawKeyId,
                 drawerType.invoke(button) as String,
                 rawMainText,
                 imageName
