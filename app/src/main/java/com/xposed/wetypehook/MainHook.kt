@@ -380,7 +380,7 @@ class MainHook : XposedModule() {
                 "关闭" to "Đóng",
                 "输入表情文字..." to "Nhập chữ lên ảnh...",
                 "描述表情图片..." to "Mô tả hình ảnh...",
-                "合成" to "Tạo ảnh"
+                "合成" to "Tạo ảnh",
                 "语音转文字" to "Giọng nói",
                 "表情" to "Biểu tượng",
                 "键盘选择" to "Chọn phím",
