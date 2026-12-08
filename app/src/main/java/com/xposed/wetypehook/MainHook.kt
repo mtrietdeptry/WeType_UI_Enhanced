@@ -355,13 +355,26 @@ class MainHook : XposedModule() {
         HookEnvironment.withHookScope("wetype.about-entry") { hookWeTypeAboutLogoEntry() }
         HookEnvironment.withHookScope("wetype.keyboard-logo") { WeTypeResourceHooks.hookKeyboardLogo() }
         HookEnvironment.withHookScope("wetype.toolbar-icon") { WeTypeResourceHooks.hookToolbarIconBackground() }
-        HookEnvironment.withHookScope("wetype.vietnamese-telex") { VietnameseTelexHooks.hook(sourcePackage) }
+                HookEnvironment.withHookScope("wetype.vietnamese-telex") {
+            VietnameseTelexHooks.hook(sourcePackage)
+            findMethod("android.widget.EditText") {
+                name == "onCreateInputConnection" && parameterTypes.size == 1
+            }.hookAfter { param ->
+                val et = param.thisObject as? android.widget.EditText ?: return@hookAfter
+                if (et.context?.packageName != sourcePackage) return@hookAfter
+                val original = param.result as? android.view.inputmethod.InputConnection ?: return@hookAfter
+                param.result = VietnameseTelexHooks.wrapInputConnection(original)
+            }
+        }
                 HookEnvironment.withHookScope("wetype.ui-translate") {
             val emojiTabTitles = setOf(
                 "Mặt cười & Con người", "Nhãn dán đề xuất", "Động vật & Thiên nhiên",
                 "Đồ ăn & Thức uống", "Hoạt động & Địa điểm", "Ký hiệu", "Cờ các nước"
             )
             val dict = mapOf(
+                "全键盘、九宫格、手写" to "QWERTY, 9 phím, viết tay",
+                "五笔、双拼、笔画输入" to "Ngũ Bút, Song Bính, nét chữ",
+
                 // Cử chỉ & thanh công cụ
                 "上滑清空" to "Vuốt lên xóa",
                 "下滑撤回" to "Vuốt xuống hoàn tác",
@@ -594,7 +607,15 @@ class MainHook : XposedModule() {
                 "腾讯公司 版权所有" to "Bản quyền thuộc về Tencent",
                 "用户协议 · 隐私政策 · 信息收集清单" to "Điều khoản · Chính sách bảo mật · Danh mục dữ liệu"
             )
-                        findMethod("android.widget.TextView") {
+                    findMethod("android.widget.TextView") {
+                name == "setHint" && parameterTypes.size >= 1 &&
+                    CharSequence::class.java.isAssignableFrom(parameterTypes.first())
+            }.hookBefore { param ->
+                val raw = param.args.firstOrNull()?.toString()?.trim() ?: return@hookBefore
+                val vi = dict[raw]
+                if (vi != null) param.args[0] = vi
+            }
+                    findMethod("android.widget.TextView") {
                 name == "setText" && parameterTypes.size >= 1 &&
                     CharSequence::class.java.isAssignableFrom(parameterTypes.first())
             }.hookBefore { param ->
