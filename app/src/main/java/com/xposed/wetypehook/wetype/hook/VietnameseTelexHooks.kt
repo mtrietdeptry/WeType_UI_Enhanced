@@ -299,7 +299,7 @@ object VietnameseTelexHooks {
 
         private fun applyTone(word: String, targetTone: Int): String? {
             val chars = word.toCharArray()
-            val vowelIndices = ArrayList<Int>()
+           val vowelIndices = java.util.ArrayList<Int>()
             for (i in chars.indices) {
                 val info = charToBaseAndTone[chars[i]] ?: continue
                 val bLower = info.first.lowercaseChar()
