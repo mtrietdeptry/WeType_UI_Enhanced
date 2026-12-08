@@ -22,20 +22,12 @@ object VietnameseTelexHooks {
             }.hookBefore { param ->
                 val service = param.thisObject as? InputMethodService ?: return@hookBefore
                 if (service.packageName != sourcePackage) return@hookBefore
-                val info = param.args.firstOrNull() as? EditorInfo ?: return@hookBefore
+                                val info = param.args.firstOrNull() as? EditorInfo ?: return@hookBefore
                 val inputClass = info.inputType and InputType.TYPE_MASK_CLASS
                 if (inputClass == InputType.TYPE_CLASS_TEXT || inputClass == 0) {
-                    val variation = info.inputType and InputType.TYPE_MASK_VARIATION
-                    if (variation == InputType.TYPE_TEXT_VARIATION_NORMAL ||
-                        variation == InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE ||
-                        variation == InputType.TYPE_TEXT_VARIATION_LONG_MESSAGE ||
-                        variation == 0
-                    ) {
-                        info.inputType = (info.inputType and InputType.TYPE_MASK_VARIATION.inv()) or
-                            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-                    }
+                    info.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
                 }
-            }
+
 
             findMethod("android.inputmethodservice.InputMethodService") {
                 name == "getCurrentInputConnection" && parameterTypes.isEmpty()
