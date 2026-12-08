@@ -29,7 +29,6 @@ object VietnameseTelexHooks {
                     if (variation == InputType.TYPE_TEXT_VARIATION_NORMAL ||
                         variation == InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE ||
                         variation == InputType.TYPE_TEXT_VARIATION_LONG_MESSAGE ||
-                        variation == InputType.TYPE_TEXT_VARIATION_MULTI_LINE ||
                         variation == 0
                     ) {
                         info.inputType = (info.inputType and InputType.TYPE_MASK_VARIATION.inv()) or
