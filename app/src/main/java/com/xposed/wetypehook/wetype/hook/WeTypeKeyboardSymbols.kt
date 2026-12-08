@@ -286,7 +286,7 @@ internal object WeTypeKeyboardSymbols {
             ) {
                 return WeTypeKeyAppearance.Empty
             }
-            val translatedMainText = when (rawMainText.trim()) {
+                val viKeyText = when (rawMainText.trim()) {
                 "换行" -> "Enter"
                 "空格" -> "Cách"
                 "符号" -> "Ký hiệu"
@@ -295,15 +295,18 @@ internal object WeTypeKeyboardSymbols {
                 "完成" -> "Xong"
                 "下一项" -> "Tiếp"
                 "前往" -> "Đi"
-                else -> rawMainText
+                else -> null
+            }
+            if (viKeyText != null) {
+                return WeTypeKeyAppearance.Text(viKeyText)
             }
             val appearance = resolveWeTypeKeyAppearance(
                 rawKeyId,
                 drawerType.invoke(button) as String,
-                translatedMainText,
+                rawMainText,
                 imageName
             )
-            
+
             // A host hint may appear during voice input or a long press; let it keep its layout.
             if (appearance != WeTypeKeyAppearance.FontOnly && (floatText.invoke(button) as String).isNotEmpty()) return null
             return appearance
