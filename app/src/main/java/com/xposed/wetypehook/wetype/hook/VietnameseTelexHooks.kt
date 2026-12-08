@@ -1,12 +1,15 @@
 package com.xposed.wetypehook.wetype.hook
 
 import android.inputmethodservice.InputMethodService
+import android.text.InputType
 import android.view.KeyEvent
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
 import com.xposed.wetypehook.xposed.Log
 import com.xposed.wetypehook.xposed.findMethod
 import com.xposed.wetypehook.xposed.hookAfter
+import com.xposed.wetypehook.xposed.hookBefore
 import java.util.WeakHashMap
 
 object VietnameseTelexHooks {
@@ -14,6 +17,27 @@ object VietnameseTelexHooks {
 
     fun hook(sourcePackage: String) {
         runCatching {
+            findMethod("android.inputmethodservice.InputMethodService") {
+                name == "onStartInput" && parameterTypes.size == 2
+            }.hookBefore { param ->
+                val service = param.thisObject as? InputMethodService ?: return@hookBefore
+                if (service.packageName != sourcePackage) return@hookBefore
+                val info = param.args[0] as? EditorInfo ?: return@hookBefore
+                val inputClass = info.inputType and InputType.TYPE_MASK_CLASS
+                if (inputClass == InputType.TYPE_CLASS_TEXT || inputClass == 0) {
+                    val variation = info.inputType and InputType.TYPE_MASK_VARIATION
+                    if (variation == InputType.TYPE_TEXT_VARIATION_NORMAL ||
+                        variation == InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE ||
+                        variation == InputType.TYPE_TEXT_VARIATION_LONG_MESSAGE ||
+                        variation == InputType.TYPE_TEXT_VARIATION_MULTI_LINE ||
+                        variation == 0
+                    ) {
+                        info.inputType = (info.inputType and InputType.TYPE_MASK_VARIATION.inv()) or
+                            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+                    }
+                }
+            }
+
             findMethod("android.inputmethodservice.InputMethodService") {
                 name == "getCurrentInputConnection" && parameterTypes.isEmpty()
             }.hookAfter { param ->
@@ -26,9 +50,9 @@ object VietnameseTelexHooks {
                 }
                 param.result = wrapped
             }
-            Log.i("Success: Hook Vietnamese Telex InputConnection")
+            Log.i("Success: Hook Vietnamese Telex + Auto Latin Mode")
         }.onFailure {
-            Log.e("Failed: Hook Vietnamese Telex InputConnection")
+            Log.e("Failed: Hook Vietnamese Telex")
             Log.i(it)
         }
     }
@@ -116,6 +140,7 @@ object VietnameseTelexHooks {
             lastRawChar = null
         }
     }
+
     private object TelexEngine {
         private val baseVowels = "aeiouyAEIOUY"
         private val toneTable = mapOf(
