@@ -43,7 +43,6 @@ object VietnameseTelexHooks {
                 }
                 param.result = wrapped
             }
-                     findMethod("android.widget.TextView") {
              name == "setText" && parameterTypes.size >= 1 &&
                  CharSequence::class.java.isAssignableFrom(parameterTypes.first())
          }.hookBefore { param ->
