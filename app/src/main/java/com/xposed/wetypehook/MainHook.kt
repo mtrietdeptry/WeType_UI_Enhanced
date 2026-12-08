@@ -486,7 +486,7 @@ class MainHook : XposedModule() {
             }.hookBefore { param ->
                 val raw = param.args.firstOrNull()?.toString()?.trim() ?: return@hookBefore
                 if (raw.isEmpty() || raw.length > 45) return@hookBefore
-                val vi = dict[raw]
+                                val vi = dict[raw]
                 if (vi != null) {
                     param.args[0] = vi
                     val tv = param.thisObject as? android.widget.TextView ?: return@hookBefore
@@ -498,6 +498,9 @@ class MainHook : XposedModule() {
                     }
                 }
             }
+        }
+    }
+
 
     private fun installBaseImeHooks(forceTransparentBottomView: Boolean) {
         val injectorClass = loadClassOrNull("android.inputmethodservice.InputMethodServiceInjector")
