@@ -277,7 +277,7 @@ internal object WeTypeKeyboardSymbols {
                     if (resourceId == 0) "" else runCatching { resources.getResourceEntryName(resourceId) }.getOrDefault("")
                 }
             }
-                                    val rawKeyId = keyId.invoke(keyData.invoke(button)) as String
+                                                val rawKeyId = keyId.invoke(keyData.invoke(button)) as String
             val rawMainText = mainText.invoke(button) as String
             val rawFloatText = floatText.invoke(button) as String
             val chineseLabels = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写")
@@ -286,10 +286,20 @@ internal object WeTypeKeyboardSymbols {
             ) {
                 return WeTypeKeyAppearance.Empty
             }
+            val translatedMainText = when (rawMainText) {
+                "换行" -> "Xuống dòng"
+                "空格" -> "Dấu cách"
+                "符号" -> "Ký hiệu"
+                "发送" -> "Gửi"
+                "搜索" -> "Tìm"
+                "完成" -> "Xong"
+                "下一项" -> "Tiếp"
+                else -> rawMainText
+            }
             val appearance = resolveWeTypeKeyAppearance(
                 rawKeyId,
                 drawerType.invoke(button) as String,
-                rawMainText,
+                translatedMainText,
                 imageName
             )
             // A host hint may appear during voice input or a long press; let it keep its layout.
