@@ -29,6 +29,25 @@ object VietnameseTelexHooks {
                 }
                 param.result = wrapped
             }
+                        findMethod("android.app.SharedPreferencesImpl") {
+                name == "getBoolean" && parameterTypes.size == 2
+            }.hookAfter { param ->
+                val key = param.args[0]?.toString()?.lowercase() ?: return@hookAfter
+                if (key.contains("english") || key.contains("en_mode") || key.contains("is_en")) {
+                    param.result = true
+                } else if (key.contains("chinese") || key.contains("pinyin_default")) {
+                    param.result = false
+                }
+            }
+
+            findMethod("android.app.SharedPreferencesImpl") {
+                name == "getInt" && parameterTypes.size == 2
+            }.hookAfter { param ->
+                val key = param.args[0]?.toString()?.lowercase() ?: return@hookAfter
+                if (key == "keyboard_mode" || key == "input_mode" || key == "default_keyboard_type") {
+                    param.result = 1
+                }
+            }
             Log.i("Success: Hook Vietnamese Telex InputConnection")
         }.onFailure {
             Log.e("Failed: Hook Vietnamese Telex InputConnection")
