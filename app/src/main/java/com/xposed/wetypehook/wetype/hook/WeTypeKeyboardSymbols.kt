@@ -286,8 +286,11 @@ internal object WeTypeKeyboardSymbols {
             ) {
                 return WeTypeKeyAppearance.Empty
             }
-                val viKeyText = when (rawMainText.trim()) {
-                "换行" -> "Enter"
+                 val cleanMain = rawMainText.trim()
+            if (cleanMain == "换行") {
+                return WeTypeKeyAppearance.Empty
+            }
+            val viKeyText = when (cleanMain) {
                 "空格" -> "Cách"
                 "符号" -> "Ký hiệu"
                 "发送" -> "Gửi"
@@ -344,6 +347,9 @@ internal object WeTypeKeyboardSymbols {
             canvas.drawText(main, rect.exactCenterX() - mainInk.exactCenterX(), mainBaseline + verticalOffset, paint)
             paint.textSize = hintSize
             paint.color = floatTextColor.invoke(button) as Int
+             if (text.length >= 5) {
+                paint.textSize = paint.textSize * 0.78f
+            }
             canvas.drawText(hint, rect.exactCenterX() - floatInk.exactCenterX(), hintBaseline + verticalOffset, paint)
             return true
         }
