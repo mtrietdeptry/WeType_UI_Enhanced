@@ -425,6 +425,7 @@ class MainHook : XposedModule() {
                 "删除后，内容无法恢复，已分享的链接也会失效" to "Sau khi xóa sẽ không thể khôi phục và liên kết đã chia sẻ sẽ hết hiệu lực",
                 "取消" to "Hủy",
                 "删除" to "Xóa",
+                "删 除" to "Xóa",
                 "AI 实时总结中..." to "AI đang tóm tắt trực tiếp...",
                 "AI 总结全文中..." to "AI đang tóm tắt toàn văn...",
                 "完成后会提醒你查看" to "Sẽ thông báo cho bạn khi hoàn tất",
@@ -455,7 +456,7 @@ class MainHook : XposedModule() {
                 "同步个人词库、设置项、常用语等到新设备" to "Đồng bộ từ điển, cài đặt sang máy mới",
                 "隐私与权限" to "Quyền hạn",
                 "电脑版" to "Bản PC",
-                "关于" to "Thông tin",
+                "关于" to "Info",
                 "帮助与反馈" to "Trợ giúp",
 
                                 // Các trang chi tiết: Hiển thị, Hiệu ứng, Bàn phím, Giọng nói, Đồng bộ, Gõ Plus, Trợ giúp
@@ -593,56 +594,52 @@ class MainHook : XposedModule() {
                 "腾讯公司 版权所有" to "Bản quyền thuộc về Tencent",
                 "用户协议 · 隐私政策 · 信息收集清单" to "Điều khoản · Chính sách bảo mật · Danh mục dữ liệu"
             )
-            findMethod("android.widget.TextView") {
+                        findMethod("android.widget.TextView") {
                 name == "setText" && parameterTypes.size >= 1 &&
                     CharSequence::class.java.isAssignableFrom(parameterTypes.first())
             }.hookBefore { param ->
                 val raw = param.args.firstOrNull()?.toString()?.trim() ?: return@hookBefore
                 if (raw.isEmpty() || raw.length > 120) return@hookBefore
-                // Chuan hoa ky tu xuong dong an \n de bat trung 100% cac chuoi 2 dong
                 val normalized = raw.replace("\n", "").replace("\r", "").trim()
-                val vi = dict[raw] ?: dict[normalized] ?: if (normalized.startsWith("试一试：")) "Thử ngay: Gõ chữ để tạo nhãn dán" else null
+                val vi = dict[raw] ?: dict[normalized] ?: when {
+                    normalized.startsWith("试一试：") -> "Thử ngay: Gõ chữ để tạo nhãn dán"
+                    normalized.startsWith("全键盘、九宫格") -> "QWERTY, 9 phím, viết tay, Ngũ Bút"
+                    normalized.startsWith("实时将录音转为") -> "Chuyển ghi âm thành văn bản rõ ràng"
+                    else -> null
+                }
                 if (vi != null) {
                     param.args[0] = vi
                     val tv = param.thisObject as? android.widget.TextView ?: return@hookBefore
-                    // Giu nguyen co chu to can doi cho ten tab Emoji
                     if (vi in emojiTabTitles) {
                         tv.isSingleLine = true
                         tv.maxLines = 1
                         tv.ellipsize = null
                         return@hookBefore
                     }
-                    // Tieu de & nut bam (<= 36 ky tu): khoa 1 dong & thu nho co chu de vua khit khung
+                    // Chi thu nho khi co chu goc lon (> 42px) de khong lam be xiu chu tren thanh tieu de & nut tron
                     if (vi.length <= 36) {
                         tv.isSingleLine = true
                         tv.maxLines = 1
                         tv.ellipsize = android.text.TextUtils.TruncateAt.END
-                        if (vi.length >= 4 && tv.textSize > 24f) {
+                        if (vi.length >= 6 && tv.textSize > 42f) {
                             val scale = when {
-                                vi.length >= 26 -> 0.68f
-                                vi.length >= 16 -> 0.74f
-                                vi.length >= 8 -> 0.78f
-                                else -> 0.82f
+                                vi.length >= 26 -> 0.72f
+                                vi.length >= 16 -> 0.78f
+                                else -> 0.84f
                             }
                             tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tv.textSize * scale)
                         }
-
                     } else {
-                        // Mo ta dai: thu nho co chu & giam gian dong de khong bao gio bi che nua duoi
                         tv.isSingleLine = false
                         tv.maxLines = 3
                         tv.ellipsize = android.text.TextUtils.TruncateAt.END
-                        tv.setLineSpacing(0f, 0.82f)
-                        if (tv.textSize > 24f) {
-                            tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tv.textSize * 0.72f)
+                        tv.setLineSpacing(0f, 0.85f)
+                        if (tv.textSize > 38f) {
+                            tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tv.textSize * 0.76f)
                         }
                     }
                 }
             }
-        }
-    }
-
-
 
     private fun installBaseImeHooks(forceTransparentBottomView: Boolean) {
         val injectorClass = loadClassOrNull("android.inputmethodservice.InputMethodServiceInjector")
