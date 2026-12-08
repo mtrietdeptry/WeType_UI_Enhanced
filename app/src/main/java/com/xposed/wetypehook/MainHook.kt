@@ -356,6 +356,53 @@ class MainHook : XposedModule() {
         HookEnvironment.withHookScope("wetype.keyboard-logo") { WeTypeResourceHooks.hookKeyboardLogo() }
         HookEnvironment.withHookScope("wetype.toolbar-icon") { WeTypeResourceHooks.hookToolbarIconBackground() }
         HookEnvironment.withHookScope("wetype.vietnamese-telex") { VietnameseTelexHooks.hook(sourcePackage) }
+                HookEnvironment.withHookScope("wetype.ui-translate") {
+            val dict = mapOf(
+                "语音转文字" to "Giọng nói",
+                "表情" to "Biểu tượng",
+                "键盘选择" to "Chọn bàn phím",
+                "定制工具栏" to "Thanh công cụ",
+                "剪贴板" to "Khay nhớ tạm",
+                "常用语" to "Mẫu câu",
+                "手写找字" to "Viết tay",
+                "AI 录音笔" to "Ghi âm AI",
+                "边写边译" to "Vừa gõ vừa dịch",
+                "排版成图" to "Tạo ảnh chữ",
+                "繁体输入" to "Chữ Phồn thể",
+                "键盘调节" to "Cỡ bàn phím",
+                "文字整理" to "Sắp xếp chữ",
+                "灵动表达" to "Gợi ý hay",
+                "问 AI" to "Hỏi AI",
+                "悬浮键盘" to "Bàn phím nổi",
+                "单手模式" to "Một tay",
+                "小程序" to "Tiện ích nhỏ",
+                "字体滤镜" to "Kiểu chữ",
+                "隔空传送" to "Truyền nhanh",
+                "布局和显示" to "Bố cục & Hiển thị",
+                "按键效果" to "Hiệu ứng phím",
+                "辅助输入" to "Hỗ trợ nhập liệu",
+                "跨设备粘贴同步" to "Đồng bộ bộ nhớ tạm",
+                "键盘管理" to "Quản lý bàn phím",
+                "拼写 Plus" to "Gõ thông minh Plus",
+                "单机模式" to "Chế độ ngoại tuyến",
+                "换机助手" to "Chuyển dữ liệu",
+                "隐私与权限" to "Quyền riêng tư",
+                "电脑版" to "Bản máy tính",
+                "关于" to "Giới thiệu",
+                "帮助与反馈" to "Trợ giúp & Phản hồi",
+                "微信输入法" to "Bàn phím WeType",
+                "简洁、好用、打字快" to "Gọn nhẹ, mượt mà, gõ nhanh"
+            )
+            findMethod("android.widget.TextView") {
+                name == "setText" && parameterTypes.size >= 1 &&
+                    CharSequence::class.java.isAssignableFrom(parameterTypes.first())
+            }.hookBefore { param ->
+                val raw = param.args.firstOrNull()?.toString()?.trim() ?: return@hookBefore
+                if (raw.isEmpty() || raw.length > 25) return@hookBefore
+                val vi = dict[raw]
+                if (vi != null) param.args[0] = vi
+            }
+        }
     }
 
     private fun installBaseImeHooks(forceTransparentBottomView: Boolean) {
