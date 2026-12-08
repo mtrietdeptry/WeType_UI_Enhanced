@@ -277,10 +277,14 @@ internal object WeTypeKeyboardSymbols {
                     if (resourceId == 0) "" else runCatching { resources.getResourceEntryName(resourceId) }.getOrDefault("")
                 }
             }
+                        val rawMainText = mainText.invoke(button) as String
+            if (rawMainText == "拼音" || rawMainText == "双拼" || rawMainText == "中" || rawMainText == "英") {
+                return WeTypeKeyAppearance.Empty
+            }
             val appearance = resolveWeTypeKeyAppearance(
                 keyId.invoke(keyData.invoke(button)) as String,
                 drawerType.invoke(button) as String,
-                mainText.invoke(button) as String,
+                rawMainText,
                 imageName
             )
             // A host hint may appear during voice input or a long press; let it keep its layout.
