@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WeType UI Enhanced</string>
+    <string name="xposeddescription">Tùy biến giao diện WeType và mở khóa tối ưu hóa bàn phím toàn màn hình</string>
+
+    <string name="settings_title">WeType UI Enhanced</string>
+    <string name="settings_summary">Cửa sổ nhập liệu</string>
+    <string name="settings_corner_label">Độ bo góc</string>
+    <string name="settings_light_mode">Sáng</string>
+    <string name="settings_dark_mode">Tối</string>
+    <string name="settings_color_label">Màu nền</string>
+    <string name="settings_alpha_label">Độ mờ đục</string>
+    <string name="settings_blur_label">Độ làm mờ nền</string>
+    <string name="settings_preview_label">Xem trước</string>
+    <string name="settings_save">Lưu thay đổi</string>
+    <string name="settings_reset">Khôi phục mặc định</string>
+    <string name="settings_restart">Khởi động lại WeType</string>
+    <string name="settings_saved">Đã lưu cài đặt chế độ sáng và tối</string>
+    <string name="settings_save_failed">Không thể lưu cài đặt</string>
+    <string name="settings_invalid_color">Định dạng màu không hợp lệ. Vui lòng dùng mã #RRGGBB.</string>
+    <string name="settings_root_required">Yêu cầu quyền Root</string>
+    <string name="settings_restart_done">Đã khởi động lại WeType</string>
+    <string name="settings_restart_failed">Khởi động lại WeType thất bại</string>
+
+    <string name="settings_section_preview">Xem trước</string>
+    <string name="settings_section_mode">Chế độ màu</string>
+    <string name="settings_section_color">Màu sắc và độ mờ đục</string>
+    <string name="settings_section_effect">Làm mờ và bo góc</string>
+    <string name="settings_section_actions">Thao tác</string>
+
+    <string name="settings_alpha_hint">Độ mờ đục 0-255</string>
+    <string name="settings_color_helper">Hỗ trợ mã #RRGGBB. Dùng thanh trượt phía trên để chỉnh độ mờ đục.</string>
+    <string name="settings_preview_hint">Xem trước hiệu ứng nền hiện tại theo thời gian thực.</string>
+    <string name="settings_alpha_summary">Độ mờ đục hiện tại %1$d / 255</string>
+    <string name="settings_blur_summary">Độ làm mờ hiện tại %1$d / 100</string>
+    <string name="settings_corner_summary">Độ bo góc hiện tại %1$d / 100</string>
+    <string name="settings_save_summary">Ghi cấu hình hiện tại vào module ngay lập tức</string>
+    <string name="settings_reset_summary">Khôi phục cài đặt màu sắc, độ mờ và bo góc về mặc định</string>
+    <string name="settings_restart_summary">Khởi động lại bộ gõ sau khi lưu để áp dụng thay đổi</string>
+    <string name="settings_mode_summary_light">Đang chỉnh sửa hiệu ứng cho chế độ sáng</string>
+    <string name="settings_mode_summary_dark">Đang chỉnh sửa hiệu ứng cho chế độ tối</string>
+    <string name="settings_preview_summary">Xem trước màu sắc, độ mờ và hiệu ứng bo góc theo thời gian thực</string>
+
+    <string name="settings_group_appearance">Giao diện</string>
+    <string name="settings_edge_highlight_title">Bật hiệu ứng viền sáng</string>
+    <string name="settings_edge_highlight_desc">Khi tắt, chỉ giữ lại độ làm mờ và màu nền cơ bản, không vẽ viền sáng quanh cạnh.</string>
+    <string name="settings_edge_highlight_intensity_title">Cường độ viền sáng</string>
+    <string name="settings_group_color">Màu sắc</string>
+    <string name="settings_group_actions">Thao tác</string>
+    <string name="settings_group_other">Cài đặt chung</string>
+
+    <string name="settings_disable_hot_update_title">Tắt cập nhật nóng</string>
+    <string name="settings_disable_hot_update_desc">Chặn các bản vá cập nhật ngầm của WeType</string>
+    <string name="settings_hide_launcher_icon_title">Ẩn biểu tượng ứng dụng</string>
+    <string name="settings_hide_launcher_icon_desc">Áp dụng ngay lập tức. Mở cài đặt từ LSPosed hoặc bấm *#*#%1$s#*#* trong trình quay số. Trên MIUI/HyperOS, hãy cấp quyền mở cửa sổ nền cho module để dùng phím tắt quay số.</string>
+    <string name="settings_launcher_icon_failed">Không thể truy cập cài đặt biểu tượng. Vui lòng mở lại trang này và thử lại.</string>
+
+    <string name="settings_preview_mode_light">Chế độ sáng</string>
+    <string name="settings_preview_mode_dark">Chế độ tối</string>
+    <string name="settings_blur_title">Độ làm mờ nền</string>
+    <string name="settings_corner_title">Độ bo góc bàn phím</string>
+    <string name="settings_key_corner_title">Độ bo góc phím bấm</string>
+    <string name="settings_alpha_title">Độ mờ đục nền</string>
+    <string name="settings_key_opacity_title">Độ mờ đục phím bấm</string>
+    <string name="settings_toolbar_icon_bg_opacity_title">Độ mờ nền biểu tượng thanh công cụ</string>
+    <string name="settings_key_color_hook_alpha_title">Độ mờ nền từ gợi ý</string>
+    <string name="settings_custom_color">Màu nền tùy chỉnh</string>
+    <string name="settings_appearance_color_group_summary">%1$d mục đã ánh xạ · mặc định %2$s</string>
+    <string name="settings_appearance_color_input_label">Màu nhóm</string>
+    <string name="settings_module_color_summary">Chỉ biểu tượng · mặc định %1$s</string>
+    <string name="settings_icon_scale_title">Kích thước biểu tượng bàn phím</string>
+    <string name="settings_icon_shape_title">Hình dạng biểu tượng tùy chỉnh</string>
+    <string name="settings_icon_shape_desc">Dán dữ liệu đường dẫn SVG hoặc toàn bộ mã SVG, mỗi đường dẫn một dòng. Để trống để dùng biểu tượng mặc định.</string>
+    <string name="settings_icon_shape_label">Dữ liệu đường dẫn SVG</string>
+    <string name="settings_icon_shape_import">Nhập từ tệp SVG</string>
+    <string name="settings_icon_shape_reset">Đặt lại biểu tượng</string>
+    <string name="settings_icon_shape_import_empty">Không tìm thấy đường dẫn (path) nào trong tệp đã chọn</string>
+    <string name="settings_icon_shape_imported">Đã nhập %1$d đường dẫn</string>
+    <string name="settings_light_key_color_title">Màu phím chế độ sáng</string>
+    <string name="settings_dark_key_color_title">Màu phím chế độ tối</string>
+    <string name="settings_key_color_group_summary">Dùng thanh trượt bên dưới để chỉnh độ mờ đục · %1$d / 255 · %2$d mục đã ánh xạ</string>
+    <string name="settings_key_color_input_label">Màu phím</string>
+    <string name="settings_candidate_corner_title">Độ bo góc nền từ gợi ý</string>
+    <string name="settings_candidate_corner_desc">Chỉnh độ bo góc của nền từ gợi ý đầu tiên.</string>
+    <string name="settings_candidate_background_left_margin_title">Lề trái từ gợi ý đầu tiên</string>
+    <string name="settings_candidate_background_left_margin_desc">Chỉnh lề ngoài bên trái của nền từ gợi ý đầu tiên.</string>
+    <string name="settings_candidate_pinyin_margin_title">Lề trái chữ Pinyin gợi ý</string>
+    <string name="settings_candidate_pinyin_margin_desc">Chỉnh khoảng đệm bên trái của vùng hiển thị Pinyin.</string>
+
+    <string name="settings_save_title">Lưu cài đặt</string>
+    <string name="settings_save_desc">Lưu đồng thời cài đặt giao diện sáng và tối</string>
+    <string name="settings_reset_title">Đặt lại giao diện hiện tại</string>
+    <string name="settings_reset_desc">Khôi phục chế độ này về mặc định. Bấm Lưu để áp dụng.</string>
+    <string name="settings_restart_title">Khởi động lại WeType</string>
+    <string name="settings_restart_desc">Khởi động lại bộ gõ để áp dụng thay đổi</string>
+    <string name="settings_visit_github_title">Truy cập GitHub</string>
+    <string name="settings_module_active_tag">Đang hoạt động</string>
+    <string name="settings_module_inactive_tag">Chưa kích hoạt</string>
+
+    <string name="settings_color_dialog_title">Chọn màu</string>
+    <string name="settings_cancel">Hủy</string>
+    <string name="settings_confirm">Xác nhận</string>
+    <string name="settings_reset_toast">Đã đặt lại giao diện hiện tại. Bấm Lưu để áp dụng.</string>
+    <string name="activation_required_title">Module chưa hoạt động / chưa khởi động lại phạm vi</string>
+    <string name="activation_required_summary">Hãy đảm bảo module này đã được bật trong LSPosed, khởi động lại phạm vi ứng dụng và xác nhận bạn đã thấy hiệu ứng giao diện WeType. Sau đó mở lại mục này để vào trang cài đặt nhúng của WeType.</string>
+    <string name="activation_detecting_summary">Đang chờ tín hiệu kích hoạt mới từ WeType...</string>
+</resources>
