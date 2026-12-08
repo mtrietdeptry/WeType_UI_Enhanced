@@ -63,7 +63,11 @@ object WeTypeAppearanceColorGroups {
                 "ime_skin_color_14_Alpha_50", "ime_skin_color_19", "ime_skin_color_btn_white_text",
                 "ime_skin_color_btn_white_text_pressed", "ime_skin_color_divider", "ime_skin_color_emoji_enter_btn_bg_disabled", "ime_skin_dark_Brand_90",
                 "ime_skin_dark_candidate_content_select_bg_color", "ime_skin_dark_color_14", "ime_skin_dark_color_14_Alpha_20", "ime_skin_dark_color_14_Alpha_50",
-                "ime_skin_dark_color_emoji_enter_btn_bg_disabled", "level_best_color", "level_middle_color", "level_normal_color", "material_deep_teal_500", "toasterro"
+                "ime_skin_dark_color_emoji_enter_btn_bg_disabled", "level_best_color", "level_middle_color", "level_normal_color", "material_deep_teal_500", "toasterro",
+                "ime_skin_enter_btn_bg_color", "ime_skin_dark_enter_btn_bg_color",
+                "ime_skin_enter_btn_bg_color_pressed", "ime_skin_dark_enter_btn_bg_color_pressed",
+                "ime_skin_color_emoji_enter_btn_bg", "ime_skin_dark_color_emoji_enter_btn_bg",
+                "ime_color_brand", "ime_color_brand_dark", "ime_skin_brand_color", "ime_skin_dark_brand_color"
             )
         ),
         WeTypeAppearanceColorGroup(
