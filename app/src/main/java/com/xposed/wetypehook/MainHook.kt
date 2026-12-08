@@ -356,31 +356,18 @@ class MainHook : XposedModule() {
         HookEnvironment.withHookScope("wetype.keyboard-logo") { WeTypeResourceHooks.hookKeyboardLogo() }
         HookEnvironment.withHookScope("wetype.toolbar-icon") { WeTypeResourceHooks.hookToolbarIconBackground() }
         HookEnvironment.withHookScope("wetype.vietnamese-telex") { VietnameseTelexHooks.hook(sourcePackage) }
-                                HookEnvironment.withHookScope("wetype.ui-translate") {
+                HookEnvironment.withHookScope("wetype.ui-translate") {
             val dict = mapOf(
                 // Cử chỉ & thanh công cụ
                 "上滑清空" to "Vuốt lên xóa",
                 "下滑撤回" to "Vuốt xuống hoàn tác",
-                "点击下方图标，固定在工具栏" to "Chạm vào biểu tượng bên dưới để ghim lên thanh công cụ",
-                "最近使用" to "Dùng gần đây",
-                "常用功能" to "Tính năng hay dùng",
-                "语音输入" to "Nhập giọng nói",
-                "语音按钮" to "Nút giọng nói",
+                "点击下方图标，固定在工具栏" to "Chạm vào biểu tượng bên dưới để ghim",
+                "最近使用" to "Gần đây",
+                "常用功能" to "Hay dùng",
+                "语音输入" to "Giọng nói",
+                "语音按钮" to "Nút nói",
                 "优化键盘" to "Tối ưu phím",
-                "定制表情" to "Tùy chỉnh Emoji",
-                // Bảng Emoji & Tạo Sticker
-                "表情符号与人物" to "Mặt cười & Con người",
-                "推荐表情" to "Nhãn dán đề xuất",
-                "动物与自然" to "Động vật & Thiên nhiên",
-                "食物与饮料" to "Đồ ăn & Thức uống",
-                "活动与地点" to "Hoạt động & Địa điểm",
-                "符号" to "Ký hiệu",
-                "旗帜" to "Cờ các nước",
-                "显示表情键" to "Hiện phím Emoji",
-                "关闭" to "Đóng",
-                "输入表情文字..." to "Nhập chữ lên ảnh...",
-                "描述表情图片..." to "Mô tả hình ảnh...",
-                "合成" to "Tạo ảnh",
+                "定制表情" to "Tạo Emoji",
                 "语音转文字" to "Giọng nói",
                 "表情" to "Biểu tượng",
                 "键盘选择" to "Chọn phím",
@@ -402,7 +389,21 @@ class MainHook : XposedModule() {
                 "字体滤镜" to "Kiểu chữ",
                 "隔空传送" to "Truyền file",
 
-                // Trang chủ & Cài đặt chính
+                // Bảng Emoji & Sticker
+                "表情符号与人物" to "Mặt cười & Con người",
+                "推荐表情" to "Nhãn dán đề xuất",
+                "动物与自然" to "Động vật & Thiên nhiên",
+                "食物与饮料" to "Đồ ăn & Thức uống",
+                "活动与地点" to "Hoạt động & Địa điểm",
+                "符号" to "Ký hiệu",
+                "旗帜" to "Cờ các nước",
+                "显示表情键" to "Hiện phím Emoji",
+                "关闭" to "Đóng",
+                "输入表情文字..." to "Nhập chữ lên ảnh...",
+                "描述表情图片..." to "Mô tả hình ảnh...",
+                "合成" to "Tạo ảnh",
+
+                // Trang chủ & Cài đặt chính (Ngắn gọn 1 dòng để không bị cắt)
                 "微信输入法" to "WeType",
                 "简洁、好用、打字快" to "Gọn nhẹ, mượt mà, gõ nhanh",
                 "功能" to "Tính năng",
@@ -444,7 +445,7 @@ class MainHook : XposedModule() {
                 "关于" to "Giới thiệu",
                 "帮助与反馈" to "Trợ giúp",
 
-                                // Các trang chi tiết: Hiển thị, Hiệu ứng, Bàn phím, Giọng nói, Đồng bộ, Gõ Plus
+                                // Các trang chi tiết: Hiển thị, Hiệu ứng, Bàn phím, Giọng nói, Đồng bộ, Gõ Plus, Trợ giúp
                 "深色模式" to "Chế độ tối",
                 "跟随系统" to "Hệ thống",
                 "浅色模式" to "Sáng",
@@ -454,16 +455,16 @@ class MainHook : XposedModule() {
                 "拼音显示" to "Hiển thị Pinyin",
                 "显示在输入框" to "Ô nhập",
                 "显示在候选栏" to "Thanh gợi ý",
-                "键盘上显示表情键" to "Hiện phím Emoji trên bàn phím",
-                "键盘高度调节" to "Chỉnh chiều cao bàn phím",
-                "九宫格键盘 - 侧边栏" to "Thanh bên bàn phím 9 phím",
+                "键盘上显示表情键" to "Hiện phím Emoji",
+                "键盘高度调节" to "Chiều cao bàn phím",
+                "九宫格键盘 - 侧边栏" to "Thanh bên 9 phím",
                 "拼音侧边栏" to "Bên Pinyin",
                 "数字侧边栏" to "Bên số",
                 "候选字大小" to "Cỡ chữ gợi ý",
-                "全键盘 - 数字输入" to "Nhập số trên bàn phím QWERTY",
+                "全键盘 - 数字输入" to "Nhập số trên QWERTY",
                 "全键盘数字" to "Hàng số",
                 "九宫格数字" to "Bảng số 9 ô",
-                "上滑输入数字和符号" to "Vuốt lên để nhập số & ký hiệu",
+                "上滑输入数字和符号" to "Vuốt lên nhập số & ký hiệu",
                 "数字和符号" to "Số & ký hiệu",
                 "仅数字" to "Chỉ số",
                 "声音" to "Âm thanh",
@@ -473,17 +474,18 @@ class MainHook : XposedModule() {
                 "弱" to "Nhẹ",
                 "较弱" to "Hơi nhẹ",
                 "适中" to "Vừa",
-                "较强" to "Khá mạnh",
+                "较强" to "Mạnh vừa",
                 "强" to "Mạnh",
-                "全键盘 - 按键气泡" to "Bong bóng nổi khi bấm phím",
+                "全键盘 - 按键气泡" to "Bong bóng khi bấm phím",
                 "回车键发送" to "Dùng phím Enter để gửi",
-                "中文和数字间加空格" to "Thêm dấu cách giữa chữ & số",
-                "中文和英文间加空格" to "Thêm dấu cách giữa chữ Trung & Anh",
+                "中文和数字间加空格" to "Thêm cách giữa chữ & số",
+                "中文和英文间加空格" to "Thêm cách giữa Trung & Anh",
                 "验证码" to "Tự động điền mã OTP",
-                "英文键盘 - 首字母自动大写" to "Tự động viết hoa chữ đầu câu",
-                "双击空格输入句号" to "Nhấn đúp dấu cách để chèn dấu chấm",
+                "启用此功能需开启相应系统权限 >" to "Cần cấp quyền hệ thống tương ứng để bật >",
+                "英文键盘 - 首字母自动大写" to "Tự viết hoa đầu câu",
+                "双击空格输入句号" to "Nhấn đúp cách chèn dấu chấm",
                 "模糊拼音" to "Pinyin gần âm",
-                "英文键盘 - 单词自动改正" to "Tự động sửa lỗi chính tả",
+                "英文键盘 - 单词自动改正" to "Tự sửa lỗi chính tả",
                 "输入后联想" to "Gợi ý từ tiếp theo",
                 "主键盘" to "Phím chính",
                 "编辑" to "Sửa",
@@ -493,33 +495,33 @@ class MainHook : XposedModule() {
                 "手写键盘" to "Viết tay",
                 "五笔键盘" to "Ngũ Bút",
                 "双拼键盘" to "Song Bính",
-                "键盘切换键" to "Phím chuyển đổi bàn phím",
+                "键盘切换键" to "Phím chuyển bàn phím",
                 "标点设置" to "Cài đặt dấu câu",
-                "智能添加标点" to "Tự động thêm",
-                "语音个人词典" to "Từ điển giọng nói cá nhân",
-                "按住空格语音转文字" to "Nhấn giữ dấu cách để nói",
+                "智能添加标点" to "Tự thêm dấu",
+                "语音个人词典" to "Từ điển giọng nói",
+                "按住空格语音转文字" to "Nhấn giữ cách để nói",
                 "开启后，长按空格键可语音转文字" to "Khi bật, nhấn giữ phím cách để chuyển giọng nói thành chữ",
                 "松手直接发送" to "Thả tay để gửi ngay",
                 "松手后，将直接发送语音转文字内容" to "Sau khi thả tay, nội dung giọng nói sẽ được gửi ngay",
-                "智能文字整理" to "Tự động sắp xếp văn bản",
-                "自动分段分点、理顺逻辑、去口水词" to "Tự động chia đoạn, sắp xếp ý và lọc từ thừa",
+                "智能文字整理" to "Tự sắp xếp văn bản",
+                "自动分段分点、理顺逻辑、去口水词" to "Tự chia đoạn, sắp xếp ý và lọc từ thừa",
                 "离线语音" to "Giọng nói ngoại tuyến",
                 "网络不好也能正常语音转文字" to "Chuyển giọng nói thành chữ ngay cả khi mạng yếu",
                 "支持中文、英文及多种方言自由说" to "Hỗ trợ nói tự do tiếng Trung, tiếng Anh và nhiều phương ngữ",
-                "连续输入不限时⻓，超长会议轻松记" to "Nhập liên tục không giới hạn thời gian, dễ dàng ghi chú cuộc họp dài",
-                "支持离线语音，网络不好也能用" to "Hỗ trợ giọng nói ngoại tuyến, dùng tốt ngay cả khi mạng yếu",
+                "连续输入不限时⻓，超长会议轻松记" to "Nhập liên tục không giới hạn thời gian, dễ ghi chú họp dài",
+                "支持离线语音，网络不好也能用" to "Hỗ trợ giọng nói ngoại tuyến, dùng tốt khi mạng yếu",
                 "语音中直接说修改要求，自动帮你改" to "Nói trực tiếp yêu cầu chỉnh sửa khi đang đọc, AI sẽ tự sửa",
                 "已启用" to "Đã bật",
                 "当前已是最新版本" to "Bạn đang dùng phiên bản mới nhất",
                 "无需联网，单机离线使用" to "Không cần kết nối mạng, sử dụng ngoại tuyến",
                 "确保高效输入，打字效率不降..." to "Đảm bảo nhập liệu mượt mà, tốc độ gõ không giảm",
-                "不支持跨设备等联网功能" to "Không hỗ trợ đồng bộ đa thiết bị và các tính năng cần mạng",
+                "不支持跨设备等联网功能" to "Không hỗ trợ đồng bộ đa thiết bị và tính năng cần mạng",
                 "开启单机模式" to "Bật chế độ ngoại tuyến",
                 "启用单机模式需额外下载词库和离线语音模型到本地" to "Cần tải thêm bộ từ điển và mô hình giọng nói ngoại tuyến về máy",
                 "跨设备粘贴传送" to "Đồng bộ & Truyền dữ liệu",
                 "跨设备复制粘贴" to "Sao chép dán đa thiết bị",
                 "复制文字、图片后，关联设备可粘贴" to "Sau khi sao chép chữ hoặc ảnh, thiết bị liên kết có thể dán ngay",
-                "同步个人词库" to "Đồng bộ từ điển cá nhân",
+                "同步个人词库" to "Đồng bộ từ điển",
                 "关联设备可同步个人词库" to "Các thiết bị liên kết có thể đồng bộ từ điển cá nhân",
                 "同步常用语" to "Đồng bộ mẫu câu",
                 "关联设备可同步常用语的内容" to "Các thiết bị liên kết có thể đồng bộ nội dung mẫu câu",
@@ -535,8 +537,10 @@ class MainHook : XposedModule() {
                 "查看匹配码" to "Mã ghép nối",
                 "关联设备" to "Liên kết thiết bị",
                 "本机" to "Thiết bị này",
-                "打开另一台设备" to "Mở ứng dụng trên thiết bị khác",
+                "打开另一台设备" to "Mở trên thiết bị khác",
                 "扫描以上二维码进行同步" to "Quét mã QR phía trên để đồng bộ",
+                "在另外一台设备中的「最新版本微信输入法 App → 换机助手 → 扫一扫」扫描该二维码" to "Trên thiết bị kia, mở «WeType → Chuyển máy → Quét QR» để quét mã này",
+                "本次将同步两部设备的个人词库、基础设置、常用语、功能使用记录、关联的跨设备等" to "Quá trình này sẽ đồng bộ từ điển cá nhân, cài đặt, mẫu câu và thiết bị liên kết",
                 "智能拼写" to "Đánh vần thông minh",
                 "精准匹配候选词，打字更高效" to "Khớp từ gợi ý chính xác, gõ nhanh và hiệu quả hơn",
                 "快捷分享书影音、小程序等内容" to "Chia sẻ nhanh sách, phim, nhạc và tiện ích nhỏ",
@@ -555,23 +559,24 @@ class MainHook : XposedModule() {
                 "复制的内容" to "Nội dung đã sao chép",
                 "剪贴板历史记录" to "Lịch sử khay nhớ tạm",
                 "操作小技巧" to "Mẹo thao tác nhanh",
-                "上滑清空和下滑撤回文字" to "Vuốt lên để xóa sạch và vuốt xuống để hoàn tác",
-                "左滑删除和右滑复原文字" to "Vuốt trái để xóa và vuốt phải để khôi phục chữ",
+                "上滑清空和下滑撤回文字" to "Vuốt lên xóa sạch & vuốt xuống hoàn tác",
+                "左滑删除和右滑复原文字" to "Vuốt trái xóa chữ & vuốt phải khôi phục",
                 "输入法的长按小技巧" to "Các mẹo nhấn giữ trên bàn phím",
-                "左右滑动移动光标位置" to "Vuốt sang trái hoặc phải để di chuyển con trỏ",
-                "一键清空候选词" to "Xóa nhanh toàn bộ từ gợi ý bằng một chạm",
+                "左右滑动移动光标位置" to "Vuốt trái hoặc phải để di chuyển con trỏ",
+                "一键清空候选词" to "Xóa nhanh từ gợi ý bằng một chạm",
                 "连续输入大写字母" to "Nhập liên tục chữ cái viết hoa",
                 "收起/降下键盘" to "Thu gọn hoặc hạ bàn phím xuống",
-                "在微信使用回车键发送消息" to "Dùng phím Enter để gửi tin nhắn trong WeChat",
-                "手写时可连续叠写多字" to "Có thể viết đè liên tục nhiều chữ khi viết tay",
-                "输入法使用问题" to "Vấn đề thường gặp khi sử dụng",
-                "语音输入转换不了文字" to "Nhập giọng nói không chuyển được thành chữ",
+                "在微信使用回车键发送消息" to "Dùng phím Enter gửi tin trong WeChat",
+                "手写时可连续叠写多字" to "Viết đè liên tục nhiều chữ khi viết tay",
+                "输入法使用问题" to "Vấn đề thường gặp",
+                "语音输入转换不了文字" to "Giọng nói không chuyển được thành chữ",
                 "我要反馈" to "Gửi phản hồi",
                 "麦克风" to "Micro",
                 "使用时允许" to "Cho phép khi dùng",
                 "短信验证码" to "Mã xác minh SMS",
                 "已开启" to "Đã bật",
                 "个人词典" to "Từ điển cá nhân",
+                "腾讯公司 版权所有" to "Bản quyền thuộc về Tencent",
                 "用户协议 · 隐私政策 · 信息收集清单" to "Điều khoản · Chính sách bảo mật · Danh mục dữ liệu"
             )
             findMethod("android.widget.TextView") {
@@ -579,27 +584,31 @@ class MainHook : XposedModule() {
                     CharSequence::class.java.isAssignableFrom(parameterTypes.first())
             }.hookBefore { param ->
                 val raw = param.args.firstOrNull()?.toString()?.trim() ?: return@hookBefore
-                if (raw.isEmpty() || raw.length > 100) return@hookBefore
-                val vi = dict[raw]
+                if (raw.isEmpty() || raw.length > 120) return@hookBefore
+                val vi = dict[raw] ?: if (raw.startsWith("试一试：")) "Thử ngay: Gõ chữ để tạo nhãn dán" else null
                 if (vi != null) {
                     param.args[0] = vi
                     val tv = param.thisObject as? android.widget.TextView ?: return@hookBefore
-                    // Tieu de ngan (<= 22 ky tu): giu 1 dong va tu thu nho co chu de khong bao gio bi mat nua duoi
-                    if (vi.length <= 22) {
+                    // Tieu de & nut bam (<= 38 ky tu): khoa 1 dong duy nhat & tu thu nho co chu de khong bao gio bi roi nua chu xuong duoi
+                    if (vi.length <= 38) {
                         tv.isSingleLine = true
                         tv.maxLines = 1
                         tv.ellipsize = android.text.TextUtils.TruncateAt.END
-                        if (vi.length >= 9 && tv.textSize > 32f) {
-                            val scale = if (vi.length >= 15) 0.76f else 0.84f
+                        if (vi.length >= 8 && tv.textSize > 30f) {
+                            val scale = when {
+                                vi.length >= 26 -> 0.72f
+                                vi.length >= 16 -> 0.78f
+                                else -> 0.85f
+                            }
                             tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tv.textSize * scale)
                         }
                     } else {
-                        // Mo ta dai: tu xuong dong gon gang va thu nho nhe co chu
+                        // Mo ta dai: tu xuong dong gon gang & thu nho co chu
                         tv.isSingleLine = false
                         tv.maxLines = 4
                         tv.ellipsize = null
-                        if (tv.textSize > 34f) {
-                            tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tv.textSize * 0.88f)
+                        if (tv.textSize > 30f) {
+                            tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tv.textSize * 0.84f)
                         }
                     }
                 }
