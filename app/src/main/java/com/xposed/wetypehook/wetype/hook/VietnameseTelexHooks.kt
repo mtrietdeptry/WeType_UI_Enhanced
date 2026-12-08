@@ -27,7 +27,7 @@ object VietnameseTelexHooks {
                 if (inputClass == InputType.TYPE_CLASS_TEXT || inputClass == 0) {
                     info.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
                 }
-
+            }
 
             findMethod("android.inputmethodservice.InputMethodService") {
                 name == "getCurrentInputConnection" && parameterTypes.isEmpty()
