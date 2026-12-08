@@ -1,6 +1,8 @@
 package com.xposed.wetypehook.wetype.hook
 
 import android.inputmethodservice.InputMethodService
+import android.view.View
+import android.view.ViewGroup
 import android.view.KeyEvent
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
@@ -26,13 +28,35 @@ object VietnameseTelexHooks {
                 }
                 param.result = wrapped
             }
+                     findMethod("android.inputmethodservice.InputMethodService") {
+             name == "onStartInputView" && parameterTypes.size == 2
+         }.hookAfter { param ->
+             val service = param.thisObject as? InputMethodService ?: return@hookAfter
+             if (service.packageName != sourcePackage) return@hookAfter
+             val rootView = service.window?.window?.decorView ?: return@hookAfter
+             rootView.postDelayed({
+                 autoSwitchToEnglish(rootView)
+             }, 120L)
+         }
             Log.i("Success: Hook Vietnamese Telex InputConnection")
         }.onFailure {
             Log.e("Failed: Hook Vietnamese Telex InputConnection")
             Log.i(it)
         }
     }
-
+ private fun autoSwitchToEnglish(view: View): Boolean {
+     val desc = view.contentDescription?.toString().orEmpty()
+     if (desc.contains("切换英文") || desc.contains("英文键盘") || desc == "英文") {
+         view.performClick()
+         return true
+     }
+     if (view is ViewGroup) {
+         for (i in 0 until view.childCount) {
+             if (autoSwitchToEnglish(view.getChildAt(i))) return true
+         }
+     }
+     return false
+ }
     private class TelexInputConnection(target: InputConnection) : InputConnectionWrapper(target, true) {
         private val buffer = StringBuilder()
         private var lastRawChar: Char? = null
