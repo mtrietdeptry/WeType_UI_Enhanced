@@ -303,12 +303,7 @@ internal object WeTypeKeyboardSymbols {
                 translatedMainText,
                 imageName
             )
-            val appearance = resolveWeTypeKeyAppearance(
-                rawKeyId,
-                drawerType.invoke(button) as String,
-                translatedMainText,
-                imageName
-            )
+            
             // A host hint may appear during voice input or a long press; let it keep its layout.
             if (appearance != WeTypeKeyAppearance.FontOnly && (floatText.invoke(button) as String).isNotEmpty()) return null
             return appearance
