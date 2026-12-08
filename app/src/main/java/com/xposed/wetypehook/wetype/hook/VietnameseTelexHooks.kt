@@ -22,7 +22,7 @@ object VietnameseTelexHooks {
             }.hookBefore { param ->
                 val service = param.thisObject as? InputMethodService ?: return@hookBefore
                 if (service.packageName != sourcePackage) return@hookBefore
-                val info = param.args[0] as? EditorInfo ?: return@hookBefore
+                val info = param.args.firstOrNull() as? EditorInfo ?: return@hookBefore
                 val inputClass = info.inputType and InputType.TYPE_MASK_CLASS
                 if (inputClass == InputType.TYPE_CLASS_TEXT || inputClass == 0) {
                     val variation = info.inputType and InputType.TYPE_MASK_VARIATION
@@ -56,7 +56,6 @@ object VietnameseTelexHooks {
             Log.i(it)
         }
     }
-
     private class TelexInputConnection(target: InputConnection) : InputConnectionWrapper(target, true) {
         private val buffer = StringBuilder()
         private var lastRawChar: Char? = null
@@ -66,7 +65,7 @@ object VietnameseTelexHooks {
                 resetBuffer()
                 return super.commitText(text, newCursorPosition)
             }
-            val ch = text[0]
+            val ch = text.first()
             if (!ch.isLetter()) {
                 resetBuffer()
                 return super.commitText(text, newCursorPosition)
@@ -140,7 +139,6 @@ object VietnameseTelexHooks {
             lastRawChar = null
         }
     }
-
     private object TelexEngine {
         private val baseVowels = "aeiouyAEIOUY"
         private val toneTable = mapOf(
@@ -170,7 +168,7 @@ object VietnameseTelexHooks {
             'Y' to charArrayOf('Y', 'Ý', 'Ỳ', 'Ỷ', 'Ỹ', 'Ỵ')
         )
 
-        private val charToBaseAndTone: Map<Char, Pair<Char, Int>> = buildMap {
+        private val charToBaseAndTone = buildMap {
             for ((base, variants) in toneTable) {
                 variants.forEachIndexed { toneIdx, ch -> put(ch, base to toneIdx) }
             }
@@ -191,7 +189,7 @@ object VietnameseTelexHooks {
             }
 
             if (lower == 'd') {
-                val first = word[0]
+                val first = word.first()
                 if (first == 'd' || first == 'D') {
                     val replacement = if (first.isUpperCase()) 'Đ' else 'đ'
                     return replacement + word.substring(1)
@@ -213,8 +211,8 @@ object VietnameseTelexHooks {
 
         private fun undoLastTransform(word: String, ch: Char): String? {
             val lower = ch.lowercaseChar()
-            if (lower == 'd' && (word[0] == 'đ' || word[0] == 'Đ')) {
-                val orig = if (word[0].isUpperCase()) 'D' else 'd'
+            if (lower == 'd' && (word.first() == 'đ' || word.first() == 'Đ')) {
+                val orig = if (word.first().isUpperCase()) 'D' else 'd'
                 return orig + word.substring(1) + ch
             }
             val chars = word.toCharArray()
@@ -222,7 +220,7 @@ object VietnameseTelexHooks {
                 val info = charToBaseAndTone[chars[i]] ?: continue
                 val (base, tone) = info
                 if (lower in toneKeys && tone > 0) {
-                    chars[i] = toneTable[base]!![0]
+                    chars[i] = toneTable[base]!!.first()
                     return String(chars) + ch
                 }
                 val stripped = stripModifier(base)
@@ -299,7 +297,8 @@ object VietnameseTelexHooks {
 
         private fun applyTone(word: String, targetTone: Int): String? {
             val chars = word.toCharArray()
-           val vowelIndices = java.util.ArrayList<Int>()
+            val tempIndices = IntArray(chars.size)
+            var count = 0
             for (i in chars.indices) {
                 val info = charToBaseAndTone[chars[i]] ?: continue
                 val bLower = info.first.lowercaseChar()
@@ -309,15 +308,16 @@ object VietnameseTelexHooks {
                 if (bLower == 'i' && i > 0 && chars[i - 1].lowercaseChar() == 'g' &&
                     i + 1 < chars.size && charToBaseAndTone.containsKey(chars[i + 1])
                 ) continue
-                vowelIndices.add(i)
+                tempIndices[count++] = i
             }
-            if (vowelIndices.isEmpty()) return null
+            if (count == 0) return null
+            val vowelIndices = tempIndices.copyOf(count)
 
             var hadTone = false
             for (idx in vowelIndices) {
                 val (base, tone) = charToBaseAndTone[chars[idx]]!!
                 if (tone > 0) hadTone = true
-                chars[idx] = toneTable[base]!![0]
+                chars[idx] = toneTable[base]!!.first()
             }
             if (targetTone == 0) {
                 return if (hadTone) String(chars) else null
@@ -329,8 +329,8 @@ object VietnameseTelexHooks {
             return String(chars)
         }
 
-        private fun chooseToneTarget(chars: CharArray, vowelIndices: List<Int>): Int {
-            if (vowelIndices.size == 1) return vowelIndices[0]
+        private fun chooseToneTarget(chars: CharArray, vowelIndices: IntArray): Int {
+            if (vowelIndices.size == 1) return vowelIndices.first()
             for (idx in vowelIndices) {
                 val base = charToBaseAndTone[chars[idx]]!!.first
                 if (base !in baseVowels) return idx
