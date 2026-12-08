@@ -294,7 +294,7 @@ internal object WeTypeKeyboardSymbols {
                 "空格" -> "Cách"
                 "符号" -> "Ký hiệu"
                 "发送" -> "Gửi"
-                "搜索" -> "Tìm"
+                "搜索" -> "Enter"
                 "完成" -> "Xong"
                 "下一项" -> "Tiếp"
                 "前往" -> "Đi"
