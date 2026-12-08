@@ -359,15 +359,7 @@ class MainHook : XposedModule() {
         HookEnvironment.withHookScope("wetype.ui-translate") {
             val emojiTabTitles = setOf(
             VietnameseTelexHooks.hook(sourcePackage)
-            findMethod("android.widget.EditText") {
-                name == "onCreateInputConnection" && parameterTypes.size == 1
-            }.hookAfter { param ->
-                val et = param.thisObject as? android.widget.EditText ?: return@hookAfter
-                if (et.context?.packageName != sourcePackage) return@hookAfter
-                val original = param.result as? android.view.inputmethod.InputConnection ?: return@hookAfter
-                param.result = VietnameseTelexHooks.wrapInputConnection(original)
-            }
-        }
+            HookEnvironment.withHookScope("wetype.vietnamese-telex") { VietnameseTelexHooks.hook(sourcePackage) }
                 HookEnvironment.withHookScope("wetype.ui-translate") {
             val emojiTabTitles = setOf(
                 "Mặt cười & Con người", "Nhãn dán đề xuất", "Động vật & Thiên nhiên",
