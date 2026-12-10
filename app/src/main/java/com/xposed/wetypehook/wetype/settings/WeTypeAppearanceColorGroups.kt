@@ -74,7 +74,7 @@ object WeTypeAppearanceColorGroups {
         WeTypeAppearanceColorGroup(
             id = CANDIDATE_COLOR_GROUP_ID,
             displayName = "Màu nhấn từ gợi ý",
-            defaultColor = 0xFF23c891.toInt()
+            defaultColor = 0xFF23c891.toInt(),
             colorMode = WeTypeAppearanceColorMode.HueShift,
             colorResourceNames = setOf(
                 "Brand", "Brand_100", "Brand_100_CARE", "Brand_120", "Brand_170",
@@ -185,7 +185,7 @@ object WeTypeAppearanceColorGroups {
         WeTypeAppearanceColorGroup(
             id = DARK_KEY_COLOR_GROUP_ID,
             displayName = "Màu phím chế độ tối",
-            defaultColor = 0x2BEDEDED,
+            defaultColor = 0x2BEDEDED.toInt(),
             colorResourceNames = setOf(
                 "ime_skin_dark_key_white_color", "ime_skin_dark_key_grey_color",
                 "Brand", "Brand_100", "Brand_100_CARE", "Brand_120", "Brand_170",
