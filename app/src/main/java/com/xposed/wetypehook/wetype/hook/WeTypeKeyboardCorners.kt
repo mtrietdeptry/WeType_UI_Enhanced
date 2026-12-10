@@ -334,9 +334,8 @@ internal object WeTypeKeyboardCorners {
                 throw failure
             }
         }
-
     }
-
+    }
     private fun properties(type: Class<*>): Map<String, WeTypeKeyboardSymbols.PropertySignature> {
         val metadata = type.declaredAnnotations.firstOrNull { it.annotationClass.java.name == "kotlin.Metadata" }
             ?: error("Keyboard metadata missing")
