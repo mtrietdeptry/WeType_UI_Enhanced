@@ -126,9 +126,9 @@ internal object WeTypeKeyboardCorners {
 
                 val isSpace = allStrings.any { it.equals("space", ignoreCase = true) || it == "空格" }
                 val isHiddenBtn = !isSpace && allStrings.any {
-                    it in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行") ||
-                        it.contains("lang", ignoreCase = true) || it.contains("switch", ignoreCase = true)
+                it in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行")
                 }
+
                 if (isHiddenBtn) {
                     val validRect = rects.firstOrNull { !it.isEmpty }
                     if (validRect != null) {
@@ -320,6 +320,9 @@ internal object WeTypeKeyboardCorners {
                     val metrics = state.metrics
                     val baseline = contentHeight / 2f - (metrics.descent - metrics.ascent) / 2f +
                         metrics.leading - metrics.ascent
+                    val labelStr = mainText.get(button) as String
+                    if (labelStr.length >= 4) text.textSize *= 0.78f
+                    state.bitmapCanvas.drawText(labelStr, width / 2f, baseline, text)
                     state.bitmapCanvas.drawText(mainText.get(button) as String, width / 2f, baseline, text)
                 }
                 return bitmap
