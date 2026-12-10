@@ -352,4 +352,5 @@ object VietnameseTelexHooks {
             }
             return vowelIndices[vowelIndices.size - 2]
         }
-
+    }
+}
