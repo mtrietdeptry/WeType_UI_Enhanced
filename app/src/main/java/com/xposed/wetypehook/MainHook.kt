@@ -355,7 +355,24 @@ class MainHook : XposedModule() {
         HookEnvironment.withHookScope("wetype.about-entry") { hookWeTypeAboutLogoEntry() }
         HookEnvironment.withHookScope("wetype.keyboard-logo") { WeTypeResourceHooks.hookKeyboardLogo() }
                  HookEnvironment.withHookScope("wetype.toolbar-icon") { WeTypeResourceHooks.hookToolbarIconBackground() }
-        HookEnvironment.withHookScope("wetype.vietnamese-telex") { VietnameseTelexHooks.hook(sourcePackage) }
+             HookEnvironment.withHookScope("wetype.vietnamese-telex") {
+         VietnameseTelexHooks.hook(sourcePackage)
+         runCatching {
+             findMethod("android.widget.EditText") {
+                 name == "onCreateInputConnection" && parameterTypes.size == 1
+             }.hookAfter { param ->
+                 val et = param.thisObject as? android.widget.EditText ?: return@hookAfter
+                 if (et.context?.packageName != sourcePackage) return@hookAfter
+                 val info = param.args.firstOrNull() as? android.view.inputmethod.EditorInfo
+                 if (info != null) {
+                     info.inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                         android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                 }
+                 val original = param.result as? android.view.inputmethod.InputConnection ?: return@hookAfter
+                 param.result = VietnameseTelexHooks.wrapInputConnection(original)
+             }
+         }
+     }
             HookEnvironment.withHookScope("wetype.ui-translate") {
         val emojiTabTitles = setOf(
                 "Mặt cười & Con người", "Nhãn dán đề xuất", "Động vật & Thiên nhiên",
@@ -364,6 +381,8 @@ class MainHook : XposedModule() {
             val dict = mapOf(
                 "全键盘、九宫格、手写" to "QWERTY, 9 phím, viết tay",
                 "五笔、双拼、笔画输入" to "Ngũ Bút, Song Bính, nét chữ",
+                "常用" to "Hay dùng",
+
 
                 // Cử chỉ & thanh công cụ
                 "上滑清空" to "Vuốt lên xóa",
@@ -613,7 +632,7 @@ class MainHook : XposedModule() {
                 if (raw.isEmpty() || raw.length > 120) return@hookBefore
                 val normalized = raw.replace("\n", "").replace("\r", "").trim()
                 val vi = dict[raw] ?: dict[normalized] ?: when {
-                    normalized.startsWith("试一试：") -> "Thử ngay: Gõ chữ để tạo nhãn dán"
+                    normalized.startsWith("试一试") -> "Thử ngay: Gõ chữ để tạo nhãn dán"
                     normalized.startsWith("全键盘、九宫格") -> "QWERTY, 9 phím, viết tay, Ngũ Bút"
                     normalized.startsWith("实时将录音转为") -> "Chuyển ghi âm thành văn bản rõ ràng"
                     else -> null
