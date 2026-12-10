@@ -112,7 +112,7 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
-        private fun installBackground(method: Method, backgroundPaints: BackgroundPaintAccess) {
+            private fun installBackground(method: Method, backgroundPaints: BackgroundPaintAccess) {
         HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
@@ -128,13 +128,17 @@ internal object WeTypeKeyboardCorners {
                     ?.apply { isAccessible = true }
                     ?.get(button) as? Rect
 
-                if (rect != null && !rect.isEmpty && canvas.width > 0 && canvas.height > 0) {
-                    val isBottomRow = rect.bottom >= canvas.height - 200
-                    // Vùng 2 nút nằm giữa phím Space (khoảng 60% chiều rộng) và nút Tìm/Gửi (khoảng 82% chiều rộng)
+                val clip = canvas.clipBounds
+                val boardWidth = if (clip.width() > 0) clip.width() else canvas.width
+                val boardBottom = if (clip.bottom > 0) clip.bottom else rect?.bottom ?: 0
+
+                if (rect != null && !rect.isEmpty && boardWidth > 0) {
+                    val isBottomRow = rect.bottom >= boardBottom - 40 && rect.height() in 90..220
+                    // Nút nằm giữa phím Space (~65% chiều rộng) và nút Tìm/Gửi (~82% chiều rộng)
                     val isMiddleRightKey = isBottomRow &&
-                        rect.left >= (canvas.width * 0.58f).toInt() &&
-                        rect.right <= (canvas.width * 0.85f).toInt() &&
-                        rect.width() < (canvas.width * 0.25f).toInt()
+                        rect.left >= (boardWidth * 0.58f).toInt() &&
+                        rect.right <= (boardWidth * 0.85f).toInt() &&
+                        rect.width() < (boardWidth * 0.25f).toInt()
 
                     if (isMiddleRightKey) {
                         val range = hiddenBottomKeys.getOrPut(canvasId) { intArrayOf(rect.left, rect.right) }
@@ -143,8 +147,8 @@ internal object WeTypeKeyboardCorners {
                         skipDraw = true
                     }
 
-                    // Phím Space ở hàng dưới cùng (rộng hơn 25% màn hình)
-                    val isSpace = isBottomRow && !isMiddleRightKey && rect.width() >= (canvas.width * 0.25f).toInt()
+                    // Phím Space ở hàng dưới cùng
+                    val isSpace = isBottomRow && !isMiddleRightKey && rect.width() >= (boardWidth * 0.25f).toInt()
                     if (isSpace) {
                         val range = hiddenBottomKeys[canvasId]
                         if (range != null && range[1] > rect.right) {
