@@ -25,7 +25,6 @@ import java.util.WeakHashMap
 
 /** Replaces only key content; the host keeps geometry, state, accessibility and key actions. */
 internal object WeTypeKeyboardSymbols {
-    private var lastSymbolDrawMs = 0L
     private const val KEY_DATA = "com.tencent.wetype.plugin.hld.keyboard.selfdraw.bean.KeyData"
     private const val KEYBOARD = "com.tencent.wetype.plugin.hld.keyboard.selfdraw.S3EnglishQwertyKeyboard"
     private const val EMOJI_KEYBOARD = "com.tencent.wetype.plugin.hld.keyboard.selfdraw.S11EmojiKeyboard"
@@ -52,7 +51,6 @@ internal object WeTypeKeyboardSymbols {
             addDrawer.hookBefore { param ->
                 param[0]?.let { installContentHook(it.javaClass, abstractDrawer, access, getModuleAssets) }
             }
-            // Existing drawer instances survive a module hot reload. Inspect them once on first use.
             drawerType.declaredMethods.single { method ->
                 method.returnType == Void.TYPE && method.parameterTypes.contentEquals(arrayOf(buttonType))
             }.hookBefore { param ->
@@ -81,7 +79,6 @@ internal object WeTypeKeyboardSymbols {
                 !Modifier.isStatic(method.modifiers) && method.parameterTypes.isEmpty() &&
                     method.returnType == View::class.java
             }.apply { isAccessible = true }
-            // This button entry point creates the single-character bubble, including its swipe label.
             showPopup.hookAfter { param ->
                 val popup = popupView.invoke(param.thisObject) as? ViewGroup ?: return@hookAfter
                 removePopupFontPadding(popup)
@@ -96,7 +93,6 @@ internal object WeTypeKeyboardSymbols {
     private fun removePopupFontPadding(view: View) {
         if (view is TextView) {
             val params = view.layoutParams ?: return
-            // SF Pro's font-wide extents include symbols far beyond the bubble's text line.
             if (params.width == ViewGroup.LayoutParams.MATCH_PARENT &&
                 params.height == ViewGroup.LayoutParams.MATCH_PARENT && view.includeFontPadding
             ) view.includeFontPadding = false
@@ -104,7 +100,6 @@ internal object WeTypeKeyboardSymbols {
             for (index in 0 until view.childCount) removePopupFontPadding(view.getChildAt(index))
         }
     }
-
     private fun installContentHook(
         type: Class<*>,
         abstractDrawer: Class<*>,
@@ -112,8 +107,6 @@ internal object WeTypeKeyboardSymbols {
         getModuleAssets: () -> AssetManager
     ) {
         val signature = arrayOf(Canvas::class.java, access.type)
-        // The shared draw base implements the full pass, leaving just its content method abstract.
-        // Discover that remaining contract so an override of the full pass can never be replaced.
         val contentContract = generateSequence(type.superclass as Class<*>?) { it.superclass }
             .takeWhile { it != abstractDrawer && it != Any::class.java }
             .firstNotNullOfOrNull { owner ->
@@ -147,8 +140,6 @@ internal object WeTypeKeyboardSymbols {
                         method.parameterTypes.contentEquals(arrayOf(access.type, Boolean::class.javaPrimitiveType!!)))
             }
             HookEnvironment.withHookScope("wetype.keyboard-symbol-content") {
-                // Text drawers reapply tracking and artificial outlines while preparing each key.
-                // Clear them only inside our override so SF Pro Text keeps its native Regular style.
                 prepareText.forEach { prepare ->
                     HookEnvironment.registerHook(prepare, "native-text-spacing") { chain ->
                         val result = chain.proceed()
@@ -227,7 +218,6 @@ internal object WeTypeKeyboardSymbols {
             paint.isFakeBoldText = fakeBold
         }
     }
-
     private class ButtonAccess(val type: Class<*>, keyboard: Class<*>) {
         private val properties = propertySignatures(type)
         private val keyData = type.methods.single { it.parameterTypes.isEmpty() && it.returnType.name == KEY_DATA }
@@ -261,7 +251,6 @@ internal object WeTypeKeyboardSymbols {
                 }
             }
             if (method != null) return PropertyReader(method.apply { isAccessible = true }, null)
-            // R8 removes some getters while retaining their backing fields and Kotlin metadata.
             val field = signature.field?.let { fieldName ->
                 type.declaredFields.singleOrNull { it.name == fieldName && it.type == result }
             } ?: error("Keyboard property storage missing: $name")
@@ -286,32 +275,28 @@ internal object WeTypeKeyboardSymbols {
             // Xóa hoàn toàn chữ nút chuyển ngôn ngữ và nút Enter phụ (换行)
             val hiddenLabels = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行")
             if (cleanMain in hiddenLabels || rawFloatText.trim() in hiddenLabels) {
-            return WeTypeKeyAppearance.Empty
+                return WeTypeKeyAppearance.Empty
             }
 
-
-
-                                 val viKeyText = when {
-                         cleanMain == "符号" -> {
-                val now = android.os.SystemClock.uptimeMillis()
-                val isSecond = (now - lastSymbolDrawMs) in 0..80
-                lastSymbolDrawMs = now
-                if (isSecond) "ABC" else "Ký tự"
-            }
+            val viKeyText = when {
+                cleanMain == "空格" -> "Cách"
+                cleanMain == "符号" -> {
+                    val rect = drawRect.invoke(button) as? Rect
+                    if (rect != null && !rect.isEmpty && rect.left > rect.width() * 0.5f) "ABC" else "Ký tự"
                 }
-             cleanMain == "发送" -> "Gửi"
-             cleanMain == "搜索" -> "Tìm"
-             cleanMain == "完成" -> "Xong"
-             cleanMain == "下一项" -> "Tiếp"
-             cleanMain == "前往" -> "Đi"
-             cleanMain.isEmpty() && (rawKeyId.contains("enter", ignoreCase = true) ||
-                 rawKeyId.contains("action", ignoreCase = true) ||
-                 rawKeyId.contains("send", ignoreCase = true)) -> "Gửi"
-             else -> null
-         }
-         if (viKeyText != null) {
-             return WeTypeKeyAppearance.Text(viKeyText)
-         }
+                cleanMain == "发送" -> "Gửi"
+                cleanMain == "搜索" -> "Tìm"
+                cleanMain == "完成" -> "Xong"
+                cleanMain == "下一项" -> "Tiếp"
+                cleanMain == "前往" -> "Đi"
+                cleanMain.isEmpty() && (rawKeyId.contains("enter", ignoreCase = true) ||
+                    rawKeyId.contains("action", ignoreCase = true) ||
+                    rawKeyId.contains("send", ignoreCase = true)) -> "Gửi"
+                else -> null
+            }
+            if (viKeyText != null) {
+                return WeTypeKeyAppearance.Text(viKeyText)
+            }
 
             val appearance = resolveWeTypeKeyAppearance(
                 rawKeyId,
@@ -320,11 +305,9 @@ internal object WeTypeKeyboardSymbols {
                 imageName
             )
 
-            // A host hint may appear during voice input or a long press; let it keep its layout.
             if (appearance != WeTypeKeyAppearance.FontOnly && (floatText.invoke(button) as String).isNotEmpty()) return null
             return appearance
         }
-
         @Synchronized
         fun drawDotComma(canvas: Canvas, assets: AssetManager, button: Any, hostAssets: AssetManager): Boolean {
             if (drawerType.invoke(button) != "dotComma") return false
@@ -333,15 +316,13 @@ internal object WeTypeKeyboardSymbols {
             if (main !in dotCommaTexts || hint !in dotCommaTexts) return false
             val rect = drawRect.invoke(button) as Rect
             val mainSize = (mainTextSize.invoke(button) as Int).toFloat()
-            val effectiveMainSize = if (main.length >= 4) mainSize * 0.62f else mainSize
             val hintSize = (floatTextSize.invoke(button) as Int).toFloat()
             if (rect.isEmpty || mainSize <= 0f || hintSize <= 0f) return false
             val paint = dotCommaPaint
             paint.typeface = SfSymbols.getTypeface(assets, hostAssets = hostAssets) ?: return false
-            paint.textSize = effectiveMainSize
+            paint.textSize = mainSize
             paint.getTextBounds(main, 0, main.length, mainInk)
             val mainMetrics = paint.fontMetrics
-            // Preserve DotCommaDrawer's two baselines, then center their combined visible ink.
             val mainBaseline = -(mainMetrics.descent - mainMetrics.ascent) / 3f +
                 mainMetrics.leading - mainMetrics.ascent
             paint.textSize = hintSize
@@ -353,10 +334,7 @@ internal object WeTypeKeyboardSymbols {
             val top = minOf(mainBaseline + mainInk.top, hintBaseline + floatInk.top)
             val bottom = maxOf(mainBaseline + mainInk.bottom, hintBaseline + floatInk.bottom)
             val verticalOffset = rect.exactCenterY() - (top + bottom) / 2f
-            paint.textSize = effectiveMainSize
-                        if (main.length >= 4) {
-                paint.textSize = paint.textSize * 0.78f
-            }
+            paint.textSize = mainSize
             paint.color = (if (status.invoke(button) == "press") textPressedColor else textColor).invoke(button) as Int
             canvas.drawText(main, rect.exactCenterX() - mainInk.exactCenterX(), mainBaseline + verticalOffset, paint)
             paint.textSize = hintSize
@@ -377,7 +355,6 @@ internal object WeTypeKeyboardSymbols {
                 else -> textColor
             }
             val selectedColor = colorMethod.invoke(button) as Int
-            // A zero tint keeps the original back drawable's intrinsic color in the host.
             val color = if (isImage && appearance is WeTypeKeyAppearance.Symbol &&
                 appearance.name == "arrow.left" && selectedColor == 0
             ) {
@@ -386,7 +363,6 @@ internal object WeTypeKeyboardSymbols {
             val bounds = RectF(rect)
             return when (appearance) {
                 is WeTypeKeyAppearance.Symbol -> {
-                    // Scale the design's symbols together without independently fitting their ink.
                     val referenceSize = when (appearance.name) {
                         "shift", "shift.fill", "capslock.fill" -> 22f
                         "delete.left" -> 20f
@@ -397,12 +373,34 @@ internal object WeTypeKeyboardSymbols {
                         size, color, weight = 400, fitFraction = 1f, hostAssets = hostAssets)
                 }
                 is WeTypeKeyAppearance.Text -> {
-                    val size = rect.height() * 18f / 43f
+                    val baseSize = rect.height() * 18f / 43f
+                    val size = if (appearance.value.length >= 4) baseSize * 0.62f else baseSize
                     SfSymbols.drawText(canvas, assets, appearance.value, bounds, size, color, hostAssets = hostAssets)
                 }
                 WeTypeKeyAppearance.Empty -> true
                 WeTypeKeyAppearance.FontOnly -> false
             }
+        }
+
+        private fun symbolReferenceHeight(button: Any, symbol: String, keyHeight: Int): Float {
+            val nominalHeight = (buttonHeight?.invoke(button) as? Int)?.takeIf { it > 0 } ?: keyHeight
+            val referenceHeight = minOf(keyHeight, nominalHeight).toFloat()
+            val view = parent.invoke(button) as? View ?: return referenceHeight
+            if (view.javaClass.name != EMOJI_KEYBOARD) return referenceHeight
+            val id = (keyId.invoke(keyData.invoke(button)) as String).removeSuffix("_copy")
+            if (!((id == "return" && symbol == "arrow.left") ||
+                (id == "delete" && symbol == "delete.left"))) return referenceHeight
+            val scaledIconHeight = (iconHeight?.invoke(button) as? Int)?.takeIf { it > 0 }
+                ?: return referenceHeight
+            val standardKeyHeight = if (view.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 92f else 130f
+            return scaledIconHeight * standardKeyHeight / 64f
+        }
+    }
+    internal data class PropertySignature(val field: String?, val getter: String?)
+
+    private class PropertyReader(private val getter: Method?, private val field: Field?) {
+        fun invoke(target: Any): Any? = getter?.invoke(target) ?: field?.get(target)
+    }
 
     private fun propertySignatures(type: Class<*>): Map<String, PropertySignature> {
         val metadata = type.declaredAnnotations.firstOrNull { it.annotationClass.java.name == "kotlin.Metadata" }
@@ -416,7 +414,6 @@ internal object WeTypeKeyboardSymbols {
 
     internal fun decodePropertySignatures(data: Array<String>, strings: Array<String>): Map<String, PropertySignature> {
         val encoded = data.joinToString("")
-        // Kotlin's current UTF-8 metadata encoding stores one byte per UTF-16 code unit.
         check(encoded.length <= 1_048_576 && strings.size <= 65_536 && encoded.firstOrNull() == '\u0000') {
             "Unsupported keyboard metadata encoding"
         }
@@ -453,7 +450,6 @@ internal object WeTypeKeyboardSymbols {
 
     private data class MetadataField(val number: Int, val value: Int? = null, val bytes: ByteArray? = null)
 
-    /** Reads only the protobuf wire types used by Kotlin class/JVM-property metadata. */
     private class MetadataReader(private val bytes: ByteArray) {
         private var position = 0
 
