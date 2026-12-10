@@ -289,6 +289,7 @@ internal object WeTypeKeyboardSymbols {
             }
 
 
+
                                  val viKeyText = when {
              cleanMain == "空格" -> "Cách"
             cleanMain == "符号" -> {
