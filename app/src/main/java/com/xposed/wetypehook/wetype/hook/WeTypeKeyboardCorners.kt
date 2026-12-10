@@ -115,6 +115,8 @@ internal object WeTypeKeyboardCorners {
         HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
+                        var restoreRect: Rect? = null
+            var savedRight = 0
                         runCatching {
                 val drawRectField = button.javaClass.declaredFields
                     .firstOrNull { it.type == Rect::class.java }
