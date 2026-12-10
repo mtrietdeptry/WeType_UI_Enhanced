@@ -381,7 +381,7 @@ class MainHook : XposedModule() {
                     }
                 }
             }
-        }
+        
         
                         runCatching {
                 findMethod("android.inputmethodservice.InputMethodService") {
