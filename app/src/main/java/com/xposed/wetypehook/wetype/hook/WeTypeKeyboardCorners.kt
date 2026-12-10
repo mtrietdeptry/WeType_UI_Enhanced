@@ -23,9 +23,9 @@ internal object WeTypeKeyboardCorners {
     private val inspectedTypes = mutableSetOf<Class<*>>()
     private val hookedBackgrounds = mutableSetOf<Method>()
     private val inspectedDrawers = Collections.newSetFromMap(WeakHashMap<Any, Boolean>())
-    // Keep module instances off host ThreadLocalMaps so old generations can be collected.
     private val renderStates = WeakHashMap<Thread, RenderState>()
     private val langRectMap = WeakHashMap<Int, Pair<Int, Int>>()
+
     private fun renderState(): RenderState = synchronized(renderStates) {
         renderStates.getOrPut(Thread.currentThread()) { RenderState() }
     }
@@ -51,7 +51,6 @@ internal object WeTypeKeyboardCorners {
                 register.hookBefore { param ->
                     param[0]?.let { install(it, keyboard, buttonType, abstractDrawer, drawerName) }
                 }
-                // A hot reload can encounter existing drawers. Inspect once when their canvas is set.
                 drawerType.declaredMethods.single { method ->
                     method.returnType == Void.TYPE &&
                         method.parameterTypes.contentEquals(arrayOf(Canvas::class.java))
@@ -115,33 +114,9 @@ internal object WeTypeKeyboardCorners {
         HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
-                        var restoreRect: Rect? = null
+            var restoreRect: Rect? = null
             var savedRight = 0
-                        runCatching {
-                val drawRectField = button.javaClass.declaredFields
-                    .firstOrNull { it.type == Rect::class.java }
-                    ?.apply { isAccessible = true }
-                val rect = drawRectField?.get(button) as? Rect
-                val mainTextField = button.javaClass.declaredFields
-                    .firstOrNull { it.type == String::class.java }
-                    ?.apply { isAccessible = true }
-                val text = (mainTextField?.get(button) as? String)?.trim().orEmpty()
-
-                val isLangSwitch = text in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写")
-                if (isLangSwitch && rect != null && !rect.isEmpty) {
-                    langRectMap[System.identityHashCode(canvas)] = rect.left to rect.right
-                    return@registerHook null
-                }
-
-                val isSpace = text == "空格" || text == "Cách" || (rect != null && rect.width() > 350 && text.isEmpty())
-                if (isSpace && rect != null && !rect.isEmpty) {
-                    val langBounds = langRectMap[System.identityHashCode(canvas)]
-                    if (langBounds != null && kotlin.math.abs(langBounds.first - rect.right) <= 30) {
-                        val savedRight = rect.right
-                        rect.right = langBounds.second
-                        try {            var restoreRect: Rect? = null
-            var savedRight = 0
-                        runCatching {
+            runCatching {
                 val allStrings = button.javaClass.declaredFields
                     .filter { it.type == String::class.java }
                     .mapNotNull { it.apply { isAccessible = true }.get(button) as? String }
@@ -156,6 +131,7 @@ internal object WeTypeKeyboardCorners {
                 }
                 if (isLangSwitch && rect != null && !rect.isEmpty) {
                     langRectMap[System.identityHashCode(canvas)] = rect.left to rect.right
+                    return@registerHook null
                 }
 
                 val isSpace = allStrings.any {
@@ -173,11 +149,12 @@ internal object WeTypeKeyboardCorners {
             }
 
             val state = renderState()
-            // Unknown reentrant drawing retains the original canvas instead of sharing mutable state.
-            if (state.busy) return@registerHook chain.proceed()
+            if (state.busy) {
+                if (restoreRect != null) restoreRect!!.right = savedRight
+                return@registerHook chain.proceed()
+            }
             val paints = backgroundPaints.get(chain.thisObject!!)
             state.busy = true
-            if (restoreRect != null) restoreRect!!.right = savedRight
             state.corners.target = canvas
             state.corners.backgroundPaint = paints.background
             state.corners.shadowPaint = paints.shadow
@@ -188,6 +165,7 @@ internal object WeTypeKeyboardCorners {
             try {
                 chain.proceed(state.arguments).also { state.corners.drawPendingContour() }
             } finally {
+                if (restoreRect != null) restoreRect!!.right = savedRight
                 state.arguments[0] = null
                 state.arguments[1] = null
                 state.corners.target = null
@@ -200,7 +178,7 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
-    }
+
     private fun installAlphaBitmap(
         type: Class<*>,
         base: Class<*>,
@@ -208,7 +186,6 @@ internal object WeTypeKeyboardCorners {
         keyboard: Class<*>,
         buttonType: Class<*>
     ) {
-        // This drawer composites its own bitmap with changeAlpha; keep that compositing pass intact.
         if (type.superclass != base || !Modifier.isFinal(type.modifiers)) return
         val instanceFields = type.declaredFields.filterNot { Modifier.isStatic(it.modifiers) }
         if (instanceFields.count { it.type == Paint::class.java } != 3 ||
@@ -242,7 +219,6 @@ internal object WeTypeKeyboardCorners {
             bitmap ?: chain.proceed()
         }
     }
-
     private class RenderState {
         val corners = WeTypeKeyCornerCanvas()
         val bitmapCanvas = Canvas()
@@ -272,6 +248,7 @@ internal object WeTypeKeyboardCorners {
     }
 
     private data class BackgroundPaints(val background: Paint, val shadow: Paint, val border: Paint)
+
     private class AlphaBitmapAccess(
         type: Class<*>,
         abstractDrawer: Class<*>,
@@ -318,7 +295,6 @@ internal object WeTypeKeyboardCorners {
                 val canvas = state.corners
                 val paint = backgroundPaint.get(drawer) as Paint
                 val contentHeight = abs(rect.height()).toFloat()
-                // Keep the host bitmap and fill bounds, but omit its shadow and border passes.
                 val backgroundTint = backgroundColor.getInt(button)
                 if (backgroundTint != 0) {
                     paint.style = Paint.Style.FILL
@@ -337,7 +313,6 @@ internal object WeTypeKeyboardCorners {
                 canvas.drawPendingContour()
                 if (contentVisible.getBoolean(button)) {
                     val mode = upperMode.getInt(keyboard)
-                    // The host treats modes 1 and 5 as lowercase; all other modes use uppercase sizing.
                     prepareText.invoke(drawer, button, mode != 1 && mode != 5)
                     val text = textPaint.get(drawer) as Paint
                     text.getFontMetrics(state.metrics)
@@ -347,7 +322,6 @@ internal object WeTypeKeyboardCorners {
                     val labelStr = mainText.get(button) as String
                     if (labelStr.length >= 4) text.textSize *= 0.78f
                     state.bitmapCanvas.drawText(labelStr, width / 2f, baseline, text)
-                    state.bitmapCanvas.drawText(mainText.get(button) as String, width / 2f, baseline, text)
                 }
                 return bitmap
             } catch (failure: Throwable) {
