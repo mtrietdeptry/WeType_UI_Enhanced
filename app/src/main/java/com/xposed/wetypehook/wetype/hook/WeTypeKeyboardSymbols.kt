@@ -287,18 +287,18 @@ internal object WeTypeKeyboardSymbols {
             val viKeyText = when {
                 cleanMain == "空格" -> "Cách"
                 cleanMain == "符号" -> {
-                                                 val rect = drawRect.invoke(button) as? Rect
+             val rect = drawRect.invoke(button) as? Rect
             val screenWidth = Resources.getSystem().displayMetrics.widthPixels
             if (rect != null && !rect.isEmpty && screenWidth > 0) {
-                val isMiddleRightKey = rect.left >= (screenWidth * 0.62f).toInt() &&
-                    rect.right <= (screenWidth * 0.82f).toInt() &&
-                    rect.width() < (screenWidth * 0.18f).toInt() &&
-                    rect.height() in 90..220 &&
-                    rect.top > 300
+                val isMiddleRightKey = rect.top > 380 &&
+                    rect.left >= (screenWidth * 0.60f).toInt() &&
+                    rect.right <= (screenWidth * 0.83f).toInt() &&
+                    rect.width() < (screenWidth * 0.20f).toInt()
                 if (isMiddleRightKey) {
                     return WeTypeKeyAppearance.Empty
                 }
             }
+
 
 
 
