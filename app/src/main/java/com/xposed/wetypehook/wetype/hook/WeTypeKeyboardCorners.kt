@@ -250,7 +250,7 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
-
+    }
     private data class BackgroundPaints(val background: Paint, val shadow: Paint, val border: Paint)
 
     private class AlphaBitmapAccess(
@@ -335,7 +335,7 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
-    }
+    
     private fun properties(type: Class<*>): Map<String, WeTypeKeyboardSymbols.PropertySignature> {
         val metadata = type.declaredAnnotations.firstOrNull { it.annotationClass.java.name == "kotlin.Metadata" }
             ?: error("Keyboard metadata missing")
