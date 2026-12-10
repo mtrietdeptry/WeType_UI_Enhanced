@@ -287,7 +287,7 @@ internal object WeTypeKeyboardSymbols {
             val viKeyText = when {
                 cleanMain == "空格" -> "Cách"
                 cleanMain == "符号" -> {
-                         val rect = drawRect.invoke(button) as? Rect
+                                     val rect = drawRect.invoke(button) as? Rect
             val screenWidth = Resources.getSystem().displayMetrics.widthPixels
             if (rect != null && !rect.isEmpty && screenWidth > 0) {
                 val isMiddleRightKey = rect.top > 350 &&
@@ -298,6 +298,7 @@ internal object WeTypeKeyboardSymbols {
                     return WeTypeKeyAppearance.Empty
                 }
             }
+
 
 
 
@@ -383,8 +384,8 @@ internal object WeTypeKeyboardSymbols {
             ) {
                 (if (pressed) textPressedColor else textColor).invoke(button) as Int
             } else selectedColor
-                        val screenWidth = Resources.getSystem().displayMetrics.widthPixels
-            val isSpaceKey = screenWidth > 0 && rect.width() >= (screenWidth * 0.25f).toInt() && rect.top > 300
+                                    val screenWidth = Resources.getSystem().displayMetrics.widthPixels
+            val isSpaceKey = screenWidth > 0 && rect.top > 350 && rect.width() >= (screenWidth * 0.25f).toInt()
             val adjustedRight = if (isSpaceKey && (screenWidth - rect.left) > rect.right) {
                 (screenWidth - rect.left).toFloat()
             } else {
