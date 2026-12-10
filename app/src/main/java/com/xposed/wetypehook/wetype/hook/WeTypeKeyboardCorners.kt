@@ -137,8 +137,36 @@ internal object WeTypeKeyboardCorners {
                     if (langBounds != null && kotlin.math.abs(langBounds.first - rect.right) <= 30) {
                         val savedRight = rect.right
                         rect.right = langBounds.second
-                        try {
-                            return@registerHook chain.proceed()
+                        try {            var restoreRect: Rect? = null
+            var savedRight = 0
+            runCatching {
+                val allStrings = button.javaClass.declaredFields
+                    .filter { it.type == String::class.java }
+                    .mapNotNull { it.apply { isAccessible = true }.get(button) as? String }
+                val rect = button.javaClass.declaredFields
+                    .firstOrNull { it.type == Rect::class.java }
+                    ?.apply { isAccessible = true }
+                    ?.get(button) as? Rect
+
+                val isLangSwitch = allStrings.any {
+                    it in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行") ||
+                        it.contains("pinyin", ignoreCase = true) || it.contains("lang", ignoreCase = true)
+                }
+                if (isLangSwitch && rect != null && !rect.isEmpty) {
+                    langRectMap[System.identityHashCode(canvas)] = rect.left to rect.right
+                    return@registerHook null
+                }
+
+                val isSpace = allStrings.any { it.equals("space", ignoreCase = true) || it == "空格" || it == "Cách" }
+                if (isSpace && rect != null && !rect.isEmpty) {
+                    val langBounds = langRectMap[System.identityHashCode(canvas)]
+                    if (langBounds != null && kotlin.math.abs(langBounds.first - rect.right) <= 40) {
+                        restoreRect = rect
+                        savedRight = rect.right
+                        rect.right = langBounds.second
+                    }
+                }
+            }
                         } finally {
                             rect.right = savedRight
                         }
@@ -151,6 +179,7 @@ internal object WeTypeKeyboardCorners {
             if (state.busy) return@registerHook chain.proceed()
             val paints = backgroundPaints.get(chain.thisObject!!)
             state.busy = true
+            if (restoreRect != null) restoreRect!!.right = savedRight
             state.corners.target = canvas
             state.corners.backgroundPaint = paints.background
             state.corners.shadowPaint = paints.shadow
