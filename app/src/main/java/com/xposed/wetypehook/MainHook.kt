@@ -383,7 +383,7 @@ class MainHook : XposedModule() {
                     }
                 }
             }
-        }
+        
                         runCatching {
                 findMethod("android.inputmethodservice.InputMethodService") {
                     name == "onStartInputView" && parameterTypes.size == 2
