@@ -25,6 +25,7 @@ import java.util.WeakHashMap
 
 /** Replaces only key content; the host keeps geometry, state, accessibility and key actions. */
 internal object WeTypeKeyboardSymbols {
+    private var lastSymbolDrawMs = 0L
     private const val KEY_DATA = "com.tencent.wetype.plugin.hld.keyboard.selfdraw.bean.KeyData"
     private const val KEYBOARD = "com.tencent.wetype.plugin.hld.keyboard.selfdraw.S3EnglishQwertyKeyboard"
     private const val EMOJI_KEYBOARD = "com.tencent.wetype.plugin.hld.keyboard.selfdraw.S11EmojiKeyboard"
@@ -291,13 +292,12 @@ internal object WeTypeKeyboardSymbols {
 
 
                                  val viKeyText = when {
-             cleanMain == "空格" -> "Cách"
-            cleanMain == "符号" -> {
-                    val rect = button.javaClass.declaredFields
-                        .firstOrNull { it.type == android.graphics.Rect::class.java }
-                        ?.apply { isAccessible = true }
-                        ?.get(button) as? android.graphics.Rect
-                    if (rect != null && !rect.isEmpty && rect.left > rect.width() * 0.5f) "ABC" else "Ký tự"
+                         cleanMain == "符号" -> {
+                val now = android.os.SystemClock.uptimeMillis()
+                val isSecond = (now - lastSymbolDrawMs) in 0..80
+                lastSymbolDrawMs = now
+                if (isSecond) "ABC" else "Ký tự"
+            }
                 }
              cleanMain == "发送" -> "Gửi"
              cleanMain == "搜索" -> "Tìm"
