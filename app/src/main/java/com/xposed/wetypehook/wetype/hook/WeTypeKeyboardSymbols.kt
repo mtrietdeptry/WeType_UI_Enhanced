@@ -290,9 +290,9 @@ internal object WeTypeKeyboardSymbols {
                 return WeTypeKeyAppearance.Empty
             }
 
-            val viKeyText = when (cleanMain) {
+                        val viKeyText = when (cleanMain) {
                 "空格" -> "Cách"
-                "符号" -> "Ký tự"
+                "符号" -> if (rawKeyId.contains("t9", ignoreCase = true) || rawKeyId.contains("abc", ignoreCase = true) || rawKeyId.contains("back", ignoreCase = true)) "ABC" else "Ký tự"
                 "发送" -> "Gửi"
                 "搜索" -> "Tìm"
                 "完成" -> "Xong"
