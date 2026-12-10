@@ -290,19 +290,22 @@ internal object WeTypeKeyboardSymbols {
                 return WeTypeKeyAppearance.Empty
             }
 
-                        val viKeyText = when (cleanMain) {
-                "空格" -> "Cách"
-                "符号" -> if (rawKeyId.contains("t9", ignoreCase = true) || rawKeyId.contains("abc", ignoreCase = true) || rawKeyId.contains("back", ignoreCase = true)) "ABC" else "Ký tự"
-                "发送" -> "Gửi"
-                "搜索" -> "Tìm"
-                "完成" -> "Xong"
-                "下一项" -> "Tiếp"
-                "前往" -> "Đi"
-                else -> null
-            }
-            if (viKeyText != null) {
-                return WeTypeKeyAppearance.Text(viKeyText)
-            }
+                                 val viKeyText = when {
+             cleanMain == "空格" -> "Cách"
+             cleanMain == "符号" -> "Ký tự"
+             cleanMain == "发送" -> "Gửi"
+             cleanMain == "搜索" -> "Tìm"
+             cleanMain == "完成" -> "Xong"
+             cleanMain == "下一项" -> "Tiếp"
+             cleanMain == "前往" -> "Đi"
+             cleanMain.isEmpty() && (rawKeyId.contains("enter", ignoreCase = true) ||
+                 rawKeyId.contains("action", ignoreCase = true) ||
+                 rawKeyId.contains("send", ignoreCase = true)) -> "Gửi"
+             else -> null
+         }
+         if (viKeyText != null) {
+             return WeTypeKeyAppearance.Text(viKeyText)
+         }
 
             val appearance = resolveWeTypeKeyAppearance(
                 rawKeyId,
@@ -324,11 +327,12 @@ internal object WeTypeKeyboardSymbols {
             if (main !in dotCommaTexts || hint !in dotCommaTexts) return false
             val rect = drawRect.invoke(button) as Rect
             val mainSize = (mainTextSize.invoke(button) as Int).toFloat()
+            val effectiveMainSize = if (main.length >= 4) mainSize * 0.75f else mainSize
             val hintSize = (floatTextSize.invoke(button) as Int).toFloat()
             if (rect.isEmpty || mainSize <= 0f || hintSize <= 0f) return false
             val paint = dotCommaPaint
             paint.typeface = SfSymbols.getTypeface(assets, hostAssets = hostAssets) ?: return false
-            paint.textSize = mainSize
+            paint.textSize = effectiveMainSize
             paint.getTextBounds(main, 0, main.length, mainInk)
             val mainMetrics = paint.fontMetrics
             // Preserve DotCommaDrawer's two baselines, then center their combined visible ink.
@@ -343,7 +347,7 @@ internal object WeTypeKeyboardSymbols {
             val top = minOf(mainBaseline + mainInk.top, hintBaseline + floatInk.top)
             val bottom = maxOf(mainBaseline + mainInk.bottom, hintBaseline + floatInk.bottom)
             val verticalOffset = rect.exactCenterY() - (top + bottom) / 2f
-            paint.textSize = mainSize
+            paint.textSize = effectiveMainSize
                         if (main.length >= 4) {
                 paint.textSize = paint.textSize * 0.78f
             }
