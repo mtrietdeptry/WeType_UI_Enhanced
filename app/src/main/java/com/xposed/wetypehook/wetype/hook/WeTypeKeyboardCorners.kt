@@ -25,6 +25,7 @@ internal object WeTypeKeyboardCorners {
     private val inspectedDrawers = Collections.newSetFromMap(WeakHashMap<Any, Boolean>())
     // Keep module instances off host ThreadLocalMaps so old generations can be collected.
     private val renderStates = WeakHashMap<Thread, RenderState>()
+    private val langRectMap = WeakHashMap<Int, Pair<Int, Int>>()
     private fun renderState(): RenderState = synchronized(renderStates) {
         renderStates.getOrPut(Thread.currentThread()) { RenderState() }
     }
