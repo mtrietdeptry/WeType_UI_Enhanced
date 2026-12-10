@@ -284,10 +284,10 @@ internal object WeTypeKeyboardSymbols {
 
             // Xóa hoàn toàn chữ nút chuyển ngôn ngữ và nút Enter phụ (换行)
             val hiddenLabels = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行")
-            if (cleanMain in hiddenLabels || rawFloatText.trim() in hiddenLabels ||
-            ) {
-                return WeTypeKeyAppearance.Empty
+            if (cleanMain in hiddenLabels || rawFloatText.trim() in hiddenLabels) {
+            return WeTypeKeyAppearance.Empty
             }
+
 
                                  val viKeyText = when {
              cleanMain == "空格" -> "Cách"
