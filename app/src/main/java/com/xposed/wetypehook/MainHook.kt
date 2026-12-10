@@ -355,18 +355,35 @@ class MainHook : XposedModule() {
         HookEnvironment.withHookScope("wetype.about-entry") { hookWeTypeAboutLogoEntry() }
         HookEnvironment.withHookScope("wetype.keyboard-logo") { WeTypeResourceHooks.hookKeyboardLogo() }
                  HookEnvironment.withHookScope("wetype.toolbar-icon") { WeTypeResourceHooks.hookToolbarIconBackground() }
-             HookEnvironment.withHookScope("wetype.vietnamese-telex") {
+                     HookEnvironment.withHookScope("wetype.vietnamese-telex") {
             VietnameseTelexHooks.hook(sourcePackage)
             runCatching {
-                findMethod("android.widget.EditText") {
+                findMethod("com.tencent.wetype.plugin.hld.view.imeedittext.ImeEditText") {
                     name == "onCreateInputConnection" && parameterTypes.size == 1
                 }.hookAfter { param ->
-                    val et = param.thisObject as? android.widget.EditText ?: return@hookAfter
-                    if (et.context?.packageName != sourcePackage) return@hookAfter
                     val original = param.result as? android.view.inputmethod.InputConnection ?: return@hookAfter
                     param.result = VietnameseTelexHooks.wrapInputConnection(original)
                 }
             }
+            // Ngăn khung Tạo Emoji tự động kích hoạt chế độ Pinyin chữ Hán khi mở lên
+            runCatching {
+                findMethod("com.tencent.wetype.plugin.hld.sticker.customemoji.view.k") {
+                    name == "J" && parameterTypes.size == 1
+                }.hookBefore { param ->
+                    val editText = param.args.firstOrNull() ?: return@hookBefore
+                    runCatching {
+                        val methods = editText.javaClass.methods.filter {
+                            it.parameterTypes.size == 1 && it.parameterTypes[0] == Boolean::class.javaPrimitiveType
+                        }
+                        methods.forEach { m ->
+                            if (m.name.contains("pinyin", ignoreCase = true) || m.name.contains("chinese", ignoreCase = true)) {
+                                m.invoke(editText, false)
+                            }
+                        }
+                    }
+                }
+            }
+        }
                         runCatching {
                 findMethod("android.inputmethodservice.InputMethodService") {
                     name == "onStartInputView" && parameterTypes.size == 2
