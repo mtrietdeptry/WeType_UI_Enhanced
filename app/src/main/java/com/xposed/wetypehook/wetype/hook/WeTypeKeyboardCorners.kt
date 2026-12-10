@@ -153,8 +153,6 @@ internal object WeTypeKeyboardCorners {
                         langSwitchRect.set(validRect)
                     }
                 }
-             }
-         }
             val state = renderState()
             // Unknown reentrant drawing retains the original canvas instead of sharing mutable state.
             if (state.busy) return@registerHook chain.proceed()
@@ -359,4 +357,3 @@ internal object WeTypeKeyboardCorners {
         return type.declaredFields.single { it.name == signature.field && it.type == fieldType }
             .apply { isAccessible = true }
     }
-}
