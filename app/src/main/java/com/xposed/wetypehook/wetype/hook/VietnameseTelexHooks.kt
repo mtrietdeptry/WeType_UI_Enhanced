@@ -14,6 +14,8 @@ import java.util.WeakHashMap
 
 object VietnameseTelexHooks {
     private val wrappedConnections = WeakHashMap<InputConnection, TelexInputConnection>()
+    @Volatile
+var isVietnameseEnabled: Boolean = true
 
     fun hook(sourcePackage: String) {
         runCatching {
@@ -60,6 +62,7 @@ object VietnameseTelexHooks {
         private var lastRawChar: Char? = null
 
         override fun commitText(text: CharSequence?, newCursorPosition: Int): Boolean {
+            if (!isVietnameseEnabled) return super.commitText(text, newCursorPosition)
             if (text == null || text.length != 1) {
                 resetBuffer()
                 return super.commitText(text, newCursorPosition)
