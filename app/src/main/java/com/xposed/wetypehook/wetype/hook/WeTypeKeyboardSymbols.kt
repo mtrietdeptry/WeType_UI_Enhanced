@@ -272,8 +272,8 @@ internal object WeTypeKeyboardSymbols {
             val rawFloatText = floatText.invoke(button) as String
             val cleanMain = rawMainText.trim()
 
-            // Xóa hoàn toàn chữ nút chuyển ngôn ngữ và nút Enter phụ (换行)
-            val hiddenLabels = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行")
+                        // Chỉ ẩn nút chuyển ngôn ngữ (拼音, 双拼, 中, 英...)
+            val hiddenLabels = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写")
             if (cleanMain in hiddenLabels || rawFloatText.trim() in hiddenLabels) {
                 return WeTypeKeyAppearance.Empty
             }
@@ -284,14 +284,17 @@ internal object WeTypeKeyboardSymbols {
                     val rect = drawRect.invoke(button) as? Rect
                     if (rect != null && !rect.isEmpty && rect.left > rect.width() * 0.5f) "ABC" else "Ký tự"
                 }
+                cleanMain == "换行" -> "Enter"
                 cleanMain == "发送" -> "Gửi"
                 cleanMain == "搜索" -> "Tìm"
                 cleanMain == "完成" -> "Xong"
                 cleanMain == "下一项" -> "Tiếp"
                 cleanMain == "前往" -> "Đi"
+                cleanMain.isEmpty() && rawKeyId.contains("search", ignoreCase = true) -> "Tìm"
+                cleanMain.isEmpty() && rawKeyId.contains("send", ignoreCase = true) -> "Gửi"
+                cleanMain.isEmpty() && rawKeyId.contains("done", ignoreCase = true) -> "Xong"
                 cleanMain.isEmpty() && (rawKeyId.contains("enter", ignoreCase = true) ||
-                    rawKeyId.contains("action", ignoreCase = true) ||
-                    rawKeyId.contains("send", ignoreCase = true)) -> "Gửi"
+                    rawKeyId.contains("action", ignoreCase = true)) -> "Enter"
                 else -> null
             }
             if (viKeyText != null) {
