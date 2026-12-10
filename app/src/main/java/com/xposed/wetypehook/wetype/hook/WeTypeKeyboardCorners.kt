@@ -250,7 +250,6 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
-    }
     private data class BackgroundPaints(val background: Paint, val shadow: Paint, val border: Paint)
 
     private class AlphaBitmapAccess(
@@ -356,3 +355,4 @@ internal object WeTypeKeyboardCorners {
         return type.declaredFields.single { it.name == signature.field && it.type == fieldType }
             .apply { isAccessible = true }
     }
+}
