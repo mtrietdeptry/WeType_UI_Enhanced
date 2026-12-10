@@ -344,13 +344,13 @@ internal object WeTypeKeyboardSymbols {
             val bottom = maxOf(mainBaseline + mainInk.bottom, hintBaseline + floatInk.bottom)
             val verticalOffset = rect.exactCenterY() - (top + bottom) / 2f
             paint.textSize = mainSize
+                        if (main.length >= 4) {
+                paint.textSize = paint.textSize * 0.78f
+            }
             paint.color = (if (status.invoke(button) == "press") textPressedColor else textColor).invoke(button) as Int
             canvas.drawText(main, rect.exactCenterX() - mainInk.exactCenterX(), mainBaseline + verticalOffset, paint)
             paint.textSize = hintSize
             paint.color = floatTextColor.invoke(button) as Int
-            if (label.length >= 4) {
-            paint.textSize = paint.textSize * 0.78f
-        }
             canvas.drawText(hint, rect.exactCenterX() - floatInk.exactCenterX(), hintBaseline + verticalOffset, paint)
             return true
         }
