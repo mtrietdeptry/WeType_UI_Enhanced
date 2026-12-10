@@ -408,6 +408,32 @@ class MainHook : XposedModule() {
                 "中" to "Trung",
                 "英" to "Anh",
                 "一二三四" to "Số",
+                                // Bảng nhớ tạm & Mẫu câu (Ảnh 3, 4, 5, 6)
+                "3个月内暂无复制内容" to "Chưa có nội dung sao chép trong 3 tháng",
+                "剪贴板已开启" to "Đã bật Bảng nhớ tạm",
+                "3个月内复制的内容将在这里显示" to "Nội dung sao chép trong 3 tháng sẽ hiện ở đây",
+                "开启剪贴板" to "Bật bảng nhớ tạm",
+                "取消" to "Hủy",
+                "为提供复制内容快速粘贴上屏能力，开启剪贴板以后，我们会在本地识别到你进行复制操作时读取手机剪贴板信息，该信息将展示在剪贴板使用。" to "Để dán nhanh nội dung vừa sao chép, ứng dụng sẽ đọc bộ nhớ tạm trên máy khi bạn sao chép và hiển thị tại đây.",
+                "经常输入的内容可以添加至常用语" to "Có thể thêm nội dung hay dùng vào Mẫu câu",
+                "输入前3个字或其拼音首字母即可快速发送" to "Nhập 3 ký tự đầu để chèn nhanh mẫu câu",
+                "添加常用语" to "Thêm mẫu câu",
+
+                // Popup Gõ Plus & Khởi tạo lần đầu (Ảnh 7, 8, 9, 10)
+                "关闭「拼写Plus」" to "Tắt「Gõ Plus」",
+                "关闭后，将无法为你提供云输入、表情推荐、语音文字整理、颜文字、跨设备粘贴和同步等功能。" to "Sau khi tắt, các tính năng nhập đám mây, gợi ý emoji, chuyển giọng nói, ký tự biểu cảm và đồng bộ sẽ ngừng hoạt động.",
+                "关闭" to "Tắt",
+                "欢迎使用微信输入法" to "Chào mừng đến với WeType",
+                "不同意" to "Từ chối",
+                "同意并继续" to "Đồng ý và tiếp tục",
+                "选择你喜欢的中文键盘" to "Chọn bố cục bàn phím ưa thích",
+                "按住转文字" to "Nhấn giữ để chuyển giọng nói",
+                "选择双拼方案" to "Chọn sơ đồ gõ tắt",
+                "保存" to "Lưu",
+                "键盘布局" to "Bố cục bàn phím",
+                "全键盘" to "Bàn phím đầy đủ",
+                "九宫格" to "Bàn phím 9 phím",
+
 
 
 
