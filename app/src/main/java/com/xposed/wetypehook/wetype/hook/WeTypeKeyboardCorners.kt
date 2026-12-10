@@ -25,6 +25,9 @@ internal object WeTypeKeyboardCorners {
     private val inspectedDrawers = Collections.newSetFromMap(WeakHashMap<Any, Boolean>())
     private val renderStates = WeakHashMap<Thread, RenderState>()
 
+    // Lưu tọa độ vùng 2 nút vật lý cần ẩn trên mỗi khung vẽ Canvas (canvasHash -> IntArray[minLeft, maxRight])
+    private val hiddenBottomKeys = WeakHashMap<Int, IntArray>()
+
     private fun renderState(): RenderState = synchronized(renderStates) {
         renderStates.getOrPut(Thread.currentThread()) { RenderState() }
     }
@@ -113,8 +116,61 @@ internal object WeTypeKeyboardCorners {
         HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
+            val canvasId = System.identityHashCode(canvas)
+
+            var restoreRect: Rect? = null
+            var savedRight = 0
+            var skipDraw = false
+
+            runCatching {
+                val allStrings = button.javaClass.declaredFields
+                    .filter { it.type == String::class.java }
+                    .mapNotNull { it.apply { isAccessible = true }.get(button) as? String }
+                val rect = button.javaClass.declaredFields
+                    .firstOrNull { it.type == Rect::class.java }
+                    ?.apply { isAccessible = true }
+                    ?.get(button) as? Rect
+
+                val isBottomRightHiddenKey = allStrings.any {
+                    it in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行", "发送", "搜索", "完成", "下一项", "前往") ||
+                        it.contains("pinyin", ignoreCase = true) ||
+                        it.contains("cn_en", ignoreCase = true) ||
+                        it.contains("lang", ignoreCase = true) ||
+                        it.contains("switch", ignoreCase = true) ||
+                        it.contains("enter", ignoreCase = true) ||
+                        it.contains("search", ignoreCase = true) ||
+                        it.contains("send", ignoreCase = true) ||
+                        it.contains("done", ignoreCase = true)
+                }
+
+                if (isBottomRightHiddenKey && rect != null && !rect.isEmpty && rect.top > 300) {
+                    val range = hiddenBottomKeys.getOrPut(canvasId) { intArrayOf(rect.left, rect.right) }
+                    if (rect.left < range[0]) range[0] = rect.left
+                    if (rect.right > range[1]) range[1] = rect.right
+                    skipDraw = true
+                }
+
+                val isSpace = allStrings.any {
+                    it.equals("space", ignoreCase = true) || it == "空格" || it == "Cách"
+                } || (rect != null && rect.width() > 320 && rect.top > 300 && !isBottomRightHiddenKey)
+
+                if (isSpace && rect != null && !rect.isEmpty) {
+                    val range = hiddenBottomKeys[canvasId]
+                    if (range != null && range[1] > rect.right && abs(range[0] - rect.right) <= 60) {
+                        restoreRect = rect
+                        savedRight = rect.right
+                        rect.right = range[1]
+                    }
+                }
+            }
+
+            if (skipDraw) return@registerHook null
+
             val state = renderState()
-            if (state.busy) return@registerHook chain.proceed()
+            if (state.busy) {
+                if (restoreRect != null) restoreRect!!.right = savedRight
+                return@registerHook chain.proceed()
+            }
             val paints = backgroundPaints.get(chain.thisObject!!)
             state.busy = true
             state.corners.target = canvas
@@ -127,6 +183,7 @@ internal object WeTypeKeyboardCorners {
             try {
                 chain.proceed(state.arguments).also { state.corners.drawPendingContour() }
             } finally {
+                if (restoreRect != null) restoreRect!!.right = savedRight
                 state.arguments[0] = null
                 state.arguments[1] = null
                 state.corners.target = null
@@ -274,17 +331,9 @@ internal object WeTypeKeyboardCorners {
                 canvas.drawPendingContour()
                 if (contentVisible.getBoolean(button)) {
                     val rawLabel = (mainText.get(button) as String).trim()
-                    val hidden = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行")
+                    val hidden = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行", "发送", "搜索", "完成", "下一项", "前往")
                     if (rawLabel !in hidden) {
-                        val mappedLabel = when (rawLabel) {
-                            "空格" -> "Cách"
-                            "发送" -> "Gửi"
-                            "搜索" -> "Tìm"
-                            "完成" -> "Xong"
-                            "下一项" -> "Tiếp"
-                            "前往" -> "Đi"
-                            else -> rawLabel
-                        }
+                        val mappedLabel = if (rawLabel == "空格") "Cách" else rawLabel
                         val mode = upperMode.getInt(keyboard)
                         prepareText.invoke(drawer, button, mode != 1 && mode != 5)
                         val text = textPaint.get(drawer) as Paint
