@@ -112,24 +112,29 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
-                        private fun installBackground(method: Method, backgroundPaints: BackgroundPaintAccess) {
+                            private fun installBackground(method: Method, backgroundPaints: BackgroundPaintAccess) {
         HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
 
             val rect = runCatching {
-                button.javaClass.declaredFields
-                    .firstOrNull { it.type == Rect::class.java }
-                    ?.apply { isAccessible = true }
-                    ?.get(button) as? Rect
+                val props = properties(button.javaClass)
+                val sig = props["drawRect"] ?: props["bgRect"]
+                val f = sig?.field?.let { name ->
+                    generateSequence(button.javaClass as Class<*>?) { it.superclass }
+                        .takeWhile { it != Any::class.java }
+                        .firstNotNullOfOrNull { cls ->
+                            cls.declaredFields.firstOrNull { it.name == name && it.type == Rect::class.java }
+                        }?.apply { isAccessible = true }
+                }
+                f?.get(button) as? Rect
             }.getOrNull()
 
             val screenWidth = android.content.res.Resources.getSystem().displayMetrics.widthPixels
 
             if (rect != null && !rect.isEmpty && screenWidth > 0) {
-                // Hàng cuối cùng trong khung bàn phím (top > 380px)
-                val isBottomRow = rect.top > 380
-                // Nút kẹp giữa Space (~66%) và Tìm (~81%)
+                val isBottomRow = rect.top > 350
+                // Nút kẹp giữa Space (~66%) và Tìm (~81%) ở hàng dưới cùng
                 val isMiddleRightKey = isBottomRow &&
                     rect.left >= (screenWidth * 0.60f).toInt() &&
                     rect.right <= (screenWidth * 0.83f).toInt() &&
@@ -154,9 +159,9 @@ internal object WeTypeKeyboardCorners {
             try {
                 chain.proceed(state.arguments).also {
                     state.corners.drawPendingContour()
-                    // Nếu là phím Space ở hàng cuối, vẽ nối dài nền sang phải đối xứng lấp kín chỗ nút đã ẩn
+                    // Vẽ nối dài nền phím Space đối xứng sang phải lấp kín chỗ nút đã ẩn
                     if (rect != null && !rect.isEmpty && screenWidth > 0 &&
-                        rect.top > 380 && rect.width() >= (screenWidth * 0.25f).toInt()
+                        rect.top > 350 && rect.width() >= (screenWidth * 0.25f).toInt()
                     ) {
                         val symmetricRight = (screenWidth - rect.left).toFloat()
                         if (symmetricRight > rect.right) {
@@ -186,6 +191,7 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
+
 
 
 
