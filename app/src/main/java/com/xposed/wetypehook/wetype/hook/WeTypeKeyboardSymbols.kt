@@ -273,8 +273,10 @@ internal object WeTypeKeyboardSymbols {
             val cleanMain = rawMainText.trim()
 
                         // Chỉ ẩn nút chuyển ngôn ngữ (拼音, 双拼, 中, 英...)
-            val hiddenLabels = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写")
-            if (cleanMain in hiddenLabels || rawFloatText.trim() in hiddenLabels) {
+                        val hiddenLabels = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行")
+            if (cleanMain in hiddenLabels || rawFloatText.trim() in hiddenLabels ||
+                rawKeyId.contains("pinyin", ignoreCase = true)
+            ) {
                 return WeTypeKeyAppearance.Empty
             }
 
