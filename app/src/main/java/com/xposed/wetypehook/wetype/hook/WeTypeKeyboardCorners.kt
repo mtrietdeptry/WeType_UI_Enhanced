@@ -66,6 +66,24 @@ internal object WeTypeKeyboardCorners {
                     }
                 }
             }
+                        runCatching {
+                com.xposed.wetypehook.xposed.findMethod("android.view.View") {
+                    name == "dispatchTouchEvent" && parameterTypes.size == 1
+                }.hookBefore { param ->
+                    val view = param.thisObject as? android.view.View ?: return@hookBefore
+                    if (view.context?.packageName != "com.tencent.wetype") return@hookBefore
+                    val event = param.args.firstOrNull() as? android.view.MotionEvent ?: return@hookBefore
+                    if (event.action == android.view.MotionEvent.ACTION_UP && !langSwitchRect.isEmpty) {
+                        val x = event.x.toInt()
+                        val y = event.y.toInt()
+                        if (langSwitchRect.contains(x, y)) {
+                            VietnameseTelexHooks.isVietnameseEnabled = !VietnameseTelexHooks.isVietnameseEnabled
+                            view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+                            view.invalidate()
+                        }
+                    }
+                }
+            }
             Log.i("Success: Hook WeType continuous key corners")
         }.onFailure {
             Log.e("Failed: Hook WeType continuous key corners")
