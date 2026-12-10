@@ -367,6 +367,17 @@ class MainHook : XposedModule() {
                     param.result = VietnameseTelexHooks.wrapInputConnection(original)
                 }
             }
+                        runCatching {
+                findMethod("android.inputmethodservice.InputMethodService") {
+                    name == "onStartInputView" && parameterTypes.size == 2
+                }.hookBefore { param ->
+                    val info = param.args.firstOrNull() as? android.view.inputmethod.EditorInfo ?: return@hookBefore
+                    if (info.packageName == sourcePackage) {
+                        info.inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                            android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                    }
+                }
+            }
         }
             HookEnvironment.withHookScope("wetype.ui-translate") {
         val emojiTabTitles = setOf(
