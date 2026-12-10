@@ -377,6 +377,10 @@ class MainHook : XposedModule() {
                 "全键盘、九宫格、手写" to "QWERTY, 9 phím, viết tay",
                 "五笔、双拼、笔画输入" to "Ngũ Bút, Song Bính, nét chữ",
                 "常用" to "Hay dùng",
+                "中" to "Trung",
+                "英" to "Anh",
+                "一二三四" to "Số",
+
 
 
                 // Cử chỉ & thanh công cụ
