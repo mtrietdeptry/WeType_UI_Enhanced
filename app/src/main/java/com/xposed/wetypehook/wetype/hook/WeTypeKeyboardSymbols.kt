@@ -272,11 +272,12 @@ internal object WeTypeKeyboardSymbols {
             val rawFloatText = floatText.invoke(button) as String
             val cleanMain = rawMainText.trim()
 
-                        // Chỉ ẩn nút chuyển ngôn ngữ (拼音, 双拼, 中, 英...)
-                                    val hiddenLabels = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行")
+            // Ẩn nút chuyển ngôn ngữ (拼音, 中, 英...) nhưng KHÔNG ẩn nút Enter phụ (换行)
+            val hiddenLabels = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写")
             if (cleanMain in hiddenLabels || rawFloatText.trim() in hiddenLabels ||
                 rawKeyId.contains("pinyin", ignoreCase = true) ||
                 rawKeyId.contains("cn_en", ignoreCase = true) ||
+                rawKeyId.contains("lang", ignoreCase = true) ||
                 imageName.contains("pinyin", ignoreCase = true) ||
                 imageName.contains("cn_en", ignoreCase = true)
             ) {
@@ -289,6 +290,7 @@ internal object WeTypeKeyboardSymbols {
                     val rect = drawRect.invoke(button) as? Rect
                     if (rect != null && !rect.isEmpty && rect.left > rect.width() * 0.5f) "ABC" else "Ký tự"
                 }
+                cleanMain == "换行" -> "Enter"
                 cleanMain == "发送" -> "Gửi"
                 cleanMain == "搜索" -> "Tìm"
                 cleanMain == "完成" -> "Xong"
@@ -403,6 +405,7 @@ internal object WeTypeKeyboardSymbols {
             return scaledIconHeight * standardKeyHeight / 64f
         }
     }
+
     internal data class PropertySignature(val field: String?, val getter: String?)
 
     private class PropertyReader(private val getter: Method?, private val field: Field?) {
