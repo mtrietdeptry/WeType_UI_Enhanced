@@ -24,7 +24,6 @@ internal object WeTypeKeyboardCorners {
     private val hookedBackgrounds = mutableSetOf<Method>()
     private val inspectedDrawers = Collections.newSetFromMap(WeakHashMap<Any, Boolean>())
     private val renderStates = WeakHashMap<Thread, RenderState>()
-    private val langRectMap = WeakHashMap<Int, Pair<Int, Int>>()
 
     private fun renderState(): RenderState = synchronized(renderStates) {
         renderStates.getOrPut(Thread.currentThread()) { RenderState() }
@@ -114,45 +113,8 @@ internal object WeTypeKeyboardCorners {
         HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
-            var restoreRect: Rect? = null
-            var savedRight = 0
-            runCatching {
-                val allStrings = button.javaClass.declaredFields
-                    .filter { it.type == String::class.java }
-                    .mapNotNull { it.apply { isAccessible = true }.get(button) as? String }
-                val rect = button.javaClass.declaredFields
-                    .firstOrNull { it.type == Rect::class.java }
-                    ?.apply { isAccessible = true }
-                    ?.get(button) as? Rect
-
-                val isLangSwitch = allStrings.any {
-                    it in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行") ||
-                        it.contains("pinyin", ignoreCase = true) || it.contains("lang", ignoreCase = true)
-                }
-                if (isLangSwitch && rect != null && !rect.isEmpty) {
-                    langRectMap[System.identityHashCode(canvas)] = rect.left to rect.right
-                    return@registerHook null
-                }
-
-                val isSpace = allStrings.any {
-                    it.equals("space", ignoreCase = true) || it == "空格" || it == "Cách"
-                } || (rect != null && rect.width() > 380 && rect.top > 400)
-
-                if (isSpace && rect != null && !rect.isEmpty) {
-                    val langBounds = langRectMap[System.identityHashCode(canvas)]
-                    if (langBounds != null && kotlin.math.abs(langBounds.first - rect.right) <= 45) {
-                        restoreRect = rect
-                        savedRight = rect.right
-                        rect.right = langBounds.second
-                    }
-                }
-            }
-
             val state = renderState()
-            if (state.busy) {
-                if (restoreRect != null) restoreRect!!.right = savedRight
-                return@registerHook chain.proceed()
-            }
+            if (state.busy) return@registerHook chain.proceed()
             val paints = backgroundPaints.get(chain.thisObject!!)
             state.busy = true
             state.corners.target = canvas
@@ -165,7 +127,6 @@ internal object WeTypeKeyboardCorners {
             try {
                 chain.proceed(state.arguments).also { state.corners.drawPendingContour() }
             } finally {
-                if (restoreRect != null) restoreRect!!.right = savedRight
                 state.arguments[0] = null
                 state.arguments[1] = null
                 state.corners.target = null
@@ -312,16 +273,28 @@ internal object WeTypeKeyboardCorners {
                 }
                 canvas.drawPendingContour()
                 if (contentVisible.getBoolean(button)) {
-                    val mode = upperMode.getInt(keyboard)
-                    prepareText.invoke(drawer, button, mode != 1 && mode != 5)
-                    val text = textPaint.get(drawer) as Paint
-                    text.getFontMetrics(state.metrics)
-                    val metrics = state.metrics
-                    val baseline = contentHeight / 2f - (metrics.descent - metrics.ascent) / 2f +
-                        metrics.leading - metrics.ascent
-                    val labelStr = mainText.get(button) as String
-                    if (labelStr.length >= 4) text.textSize *= 0.78f
-                    state.bitmapCanvas.drawText(labelStr, width / 2f, baseline, text)
+                    val rawLabel = (mainText.get(button) as String).trim()
+                    val hidden = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行")
+                    if (rawLabel !in hidden) {
+                        val mappedLabel = when (rawLabel) {
+                            "空格" -> "Cách"
+                            "发送" -> "Gửi"
+                            "搜索" -> "Tìm"
+                            "完成" -> "Xong"
+                            "下一项" -> "Tiếp"
+                            "前往" -> "Đi"
+                            else -> rawLabel
+                        }
+                        val mode = upperMode.getInt(keyboard)
+                        prepareText.invoke(drawer, button, mode != 1 && mode != 5)
+                        val text = textPaint.get(drawer) as Paint
+                        text.getFontMetrics(state.metrics)
+                        val metrics = state.metrics
+                        val baseline = contentHeight / 2f - (metrics.descent - metrics.ascent) / 2f +
+                            metrics.leading - metrics.ascent
+                        if (mappedLabel.length >= 4) text.textSize *= 0.78f
+                        state.bitmapCanvas.drawText(mappedLabel, width / 2f, baseline, text)
+                    }
                 }
                 return bitmap
             } catch (failure: Throwable) {
