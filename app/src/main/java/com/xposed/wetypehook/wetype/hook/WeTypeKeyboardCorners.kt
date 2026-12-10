@@ -66,7 +66,7 @@ internal object WeTypeKeyboardCorners {
                     }
                 }
             }
-                        runCatching {
+            runCatching {
                 com.xposed.wetypehook.xposed.findMethod("android.view.View") {
                     name == "dispatchTouchEvent" && parameterTypes.size == 1
                 }.hookBefore { param ->
@@ -130,12 +130,11 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
-
     private fun installBackground(method: Method, backgroundPaints: BackgroundPaintAccess) {
-                HookEnvironment.registerHook(method, "background") { chain ->
+        HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
-                runCatching {
+            runCatching {
                 val allStrings = button.javaClass.declaredFields
                     .filter { it.type == String::class.java }
                     .mapNotNull { it.apply { isAccessible = true }.get(button) as? String }
@@ -143,7 +142,7 @@ internal object WeTypeKeyboardCorners {
                     .filter { it.type == Rect::class.java }
                     .mapNotNull { it.apply { isAccessible = true }.get(button) as? Rect }
 
-                                val isLangKey = allStrings.any {
+                val isLangKey = allStrings.any {
                     it in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写") ||
                         it.contains("lang", ignoreCase = true) || it.contains("switch", ignoreCase = true)
                 }
@@ -153,6 +152,7 @@ internal object WeTypeKeyboardCorners {
                         langSwitchRect.set(validRect)
                     }
                 }
+            }
             val state = renderState()
             // Unknown reentrant drawing retains the original canvas instead of sharing mutable state.
             if (state.busy) return@registerHook chain.proceed()
@@ -250,9 +250,8 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
-    }
-    private data class BackgroundPaints(val background: Paint, val shadow: Paint, val border: Paint)
 
+    private data class BackgroundPaints(val background: Paint, val shadow: Paint, val border: Paint)
     private class AlphaBitmapAccess(
         type: Class<*>,
         abstractDrawer: Class<*>,
@@ -335,7 +334,7 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
-    }
+
     private fun properties(type: Class<*>): Map<String, WeTypeKeyboardSymbols.PropertySignature> {
         val metadata = type.declaredAnnotations.firstOrNull { it.annotationClass.java.name == "kotlin.Metadata" }
             ?: error("Keyboard metadata missing")
