@@ -112,11 +112,10 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
-                private fun installBackground(method: Method, backgroundPaints: BackgroundPaintAccess) {
+                    private fun installBackground(method: Method, backgroundPaints: BackgroundPaintAccess) {
         HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
-            val canvasId = System.identityHashCode(canvas)
 
             var restoreDrawRect: Rect? = null
             var savedDrawRight = 0
@@ -131,36 +130,36 @@ internal object WeTypeKeyboardCorners {
                     .filter { !it.isEmpty }
 
                 val primaryRect = rects.firstOrNull()
-                val boardWidth = canvas.width
+                val screenWidth = android.content.res.Resources.getSystem().displayMetrics.widthPixels
 
-                if (primaryRect != null && boardWidth > 0) {
-                    // Vùng tọa độ X của nút nằm kẹp giữa phím Space và nút Tìm/Gửi (từ 60% đến 83% chiều rộng màn hình)
-                    val isMiddleRightKey = primaryRect.left >= (boardWidth * 0.59f).toInt() &&
-                        primaryRect.right <= (boardWidth * 0.84f).toInt() &&
-                        primaryRect.width() < (boardWidth * 0.22f).toInt() &&
-                        primaryRect.height() in 90..220
+                if (primaryRect != null && screenWidth > 0) {
+                    // Nút nằm kẹp giữa Space (~66%) và Tìm (~81%) ở hàng dưới cùng
+                    val isMiddleRightKey = primaryRect.left >= (screenWidth * 0.62f).toInt() &&
+                        primaryRect.right <= (screenWidth * 0.82f).toInt() &&
+                        primaryRect.width() < (screenWidth * 0.18f).toInt() &&
+                        primaryRect.height() in 90..220 &&
+                        primaryRect.top > 300
 
                     if (isMiddleRightKey) {
-                        val range = hiddenBottomKeys.getOrPut(canvasId) { intArrayOf(primaryRect.left, primaryRect.right) }
-                        if (primaryRect.left < range[0]) range[0] = primaryRect.left
-                        if (primaryRect.right > range[1]) range[1] = primaryRect.right
                         skipDraw = true
                     }
 
-                    // Phím Space (rộng > 28% chiều rộng màn hình và nằm ở nửa dưới bàn phím)
-                    val isSpace = !isMiddleRightKey && primaryRect.width() >= (boardWidth * 0.28f).toInt() && primaryRect.top > 300
+                    // Phím Space (rộng > 25% màn hình ở hàng dưới) -> kéo giãn đối xứng tới 80% màn hình
+                    val isSpace = !isMiddleRightKey &&
+                        primaryRect.width() >= (screenWidth * 0.25f).toInt() &&
+                        primaryRect.top > 300
                     if (isSpace) {
-                        val range = hiddenBottomKeys[canvasId]
-                        if (range != null && range[1] > primaryRect.right) {
+                        val symmetricRight = screenWidth - primaryRect.left
+                        if (symmetricRight > primaryRect.right) {
                             restoreDrawRect = primaryRect
                             savedDrawRight = primaryRect.right
-                            primaryRect.right = range[1]
+                            primaryRect.right = symmetricRight
 
                             val secondaryRect = rects.getOrNull(1)
                             if (secondaryRect != null && secondaryRect !== primaryRect) {
                                 restoreBgRect = secondaryRect
                                 savedBgRight = secondaryRect.right
-                                secondaryRect.right = range[1]
+                                secondaryRect.right = symmetricRight
                             }
                         }
                     }
@@ -201,6 +200,7 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
+
 
     private fun installAlphaBitmap(
         type: Class<*>,
