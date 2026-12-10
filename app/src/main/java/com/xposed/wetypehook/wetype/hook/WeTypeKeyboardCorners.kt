@@ -114,6 +114,37 @@ internal object WeTypeKeyboardCorners {
         HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
+                        runCatching {
+                val drawRectField = button.javaClass.declaredFields
+                    .firstOrNull { it.type == Rect::class.java }
+                    ?.apply { isAccessible = true }
+                val rect = drawRectField?.get(button) as? Rect
+                val mainTextField = button.javaClass.declaredFields
+                    .firstOrNull { it.type == String::class.java }
+                    ?.apply { isAccessible = true }
+                val text = (mainTextField?.get(button) as? String)?.trim().orEmpty()
+
+                val isLangSwitch = text in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写")
+                if (isLangSwitch && rect != null && !rect.isEmpty) {
+                    langRectMap[System.identityHashCode(canvas)] = rect.left to rect.right
+                    return@registerHook null
+                }
+
+                val isSpace = text == "空格" || text == "Cách" || (rect != null && rect.width() > 350 && text.isEmpty())
+                if (isSpace && rect != null && !rect.isEmpty) {
+                    val langBounds = langRectMap[System.identityHashCode(canvas)]
+                    if (langBounds != null && kotlin.math.abs(langBounds.first - rect.right) <= 30) {
+                        val savedRight = rect.right
+                        rect.right = langBounds.second
+                        try {
+                            return@registerHook chain.proceed()
+                        } finally {
+                            rect.right = savedRight
+                        }
+                    }
+                }
+            }
+
             val state = renderState()
             // Unknown reentrant drawing retains the original canvas instead of sharing mutable state.
             if (state.busy) return@registerHook chain.proceed()
