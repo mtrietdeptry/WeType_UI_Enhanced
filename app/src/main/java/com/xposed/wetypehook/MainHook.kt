@@ -1778,4 +1778,4 @@ class MainHook : XposedModule() {
         }
         return finished && failure == null
     }
-}
+
