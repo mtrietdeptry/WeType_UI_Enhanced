@@ -112,7 +112,7 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
-    private fun installBackground(method: Method, backgroundPaints: BackgroundPaintAccess) {
+        private fun installBackground(method: Method, backgroundPaints: BackgroundPaintAccess) {
         HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
@@ -123,43 +123,35 @@ internal object WeTypeKeyboardCorners {
             var skipDraw = false
 
             runCatching {
-                val allStrings = button.javaClass.declaredFields
-                    .filter { it.type == String::class.java }
-                    .mapNotNull { it.apply { isAccessible = true }.get(button) as? String }
                 val rect = button.javaClass.declaredFields
                     .firstOrNull { it.type == Rect::class.java }
                     ?.apply { isAccessible = true }
                     ?.get(button) as? Rect
 
-                val isBottomRightHiddenKey = allStrings.any {
-                    it in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行", "发送", "搜索", "完成", "下一项", "前往") ||
-                        it.contains("pinyin", ignoreCase = true) ||
-                        it.contains("cn_en", ignoreCase = true) ||
-                        it.contains("lang", ignoreCase = true) ||
-                        it.contains("switch", ignoreCase = true) ||
-                        it.contains("enter", ignoreCase = true) ||
-                        it.contains("search", ignoreCase = true) ||
-                        it.contains("send", ignoreCase = true) ||
-                        it.contains("done", ignoreCase = true)
-                }
+                if (rect != null && !rect.isEmpty && canvas.width > 0 && canvas.height > 0) {
+                    val isBottomRow = rect.bottom >= canvas.height - 200
+                    // Vùng 2 nút nằm giữa phím Space (khoảng 60% chiều rộng) và nút Tìm/Gửi (khoảng 82% chiều rộng)
+                    val isMiddleRightKey = isBottomRow &&
+                        rect.left >= (canvas.width * 0.58f).toInt() &&
+                        rect.right <= (canvas.width * 0.85f).toInt() &&
+                        rect.width() < (canvas.width * 0.25f).toInt()
 
-                if (isBottomRightHiddenKey && rect != null && !rect.isEmpty && rect.top > 300) {
-                    val range = hiddenBottomKeys.getOrPut(canvasId) { intArrayOf(rect.left, rect.right) }
-                    if (rect.left < range[0]) range[0] = rect.left
-                    if (rect.right > range[1]) range[1] = rect.right
-                    skipDraw = true
-                }
+                    if (isMiddleRightKey) {
+                        val range = hiddenBottomKeys.getOrPut(canvasId) { intArrayOf(rect.left, rect.right) }
+                        if (rect.left < range[0]) range[0] = rect.left
+                        if (rect.right > range[1]) range[1] = rect.right
+                        skipDraw = true
+                    }
 
-                val isSpace = allStrings.any {
-                    it.equals("space", ignoreCase = true) || it == "空格" || it == "Cách"
-                } || (rect != null && rect.width() > 320 && rect.top > 300 && !isBottomRightHiddenKey)
-
-                if (isSpace && rect != null && !rect.isEmpty) {
-                    val range = hiddenBottomKeys[canvasId]
-                    if (range != null && range[1] > rect.right && abs(range[0] - rect.right) <= 60) {
-                        restoreRect = rect
-                        savedRight = rect.right
-                        rect.right = range[1]
+                    // Phím Space ở hàng dưới cùng (rộng hơn 25% màn hình)
+                    val isSpace = isBottomRow && !isMiddleRightKey && rect.width() >= (canvas.width * 0.25f).toInt()
+                    if (isSpace) {
+                        val range = hiddenBottomKeys[canvasId]
+                        if (range != null && range[1] > rect.right) {
+                            restoreRect = rect
+                            savedRight = rect.right
+                            rect.right = range[1]
+                        }
                     }
                 }
             }
@@ -197,46 +189,6 @@ internal object WeTypeKeyboardCorners {
         }
     }
 
-    private fun installAlphaBitmap(
-        type: Class<*>,
-        base: Class<*>,
-        abstractDrawer: Class<*>,
-        keyboard: Class<*>,
-        buttonType: Class<*>
-    ) {
-        if (type.superclass != base || !Modifier.isFinal(type.modifiers)) return
-        val instanceFields = type.declaredFields.filterNot { Modifier.isStatic(it.modifiers) }
-        if (instanceFields.count { it.type == Paint::class.java } != 3 ||
-            instanceFields.count { it.type == Int::class.javaPrimitiveType } != 1) return
-        val factory = type.declaredMethods.singleOrNull { method ->
-            Modifier.isPrivate(method.modifiers) && !Modifier.isStatic(method.modifiers) &&
-                method.returnType == Bitmap::class.java &&
-                method.parameterTypes.contentEquals(arrayOf(Canvas::class.java, buttonType))
-        } ?: return
-        val prepareText = type.declaredMethods.singleOrNull { method ->
-            !Modifier.isStatic(method.modifiers) && method.returnType == Void.TYPE &&
-                method.parameterTypes.contentEquals(arrayOf(buttonType, Boolean::class.javaPrimitiveType!!))
-        }?.apply { isAccessible = true } ?: return
-        val alpha = AlphaBitmapAccess(type, abstractDrawer, keyboard, buttonType, prepareText)
-        HookEnvironment.registerHook(factory, "alpha-bitmap") { chain ->
-            val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
-            val drawer = chain.thisObject ?: return@registerHook chain.proceed()
-            val state = renderState()
-            if (state.busy) return@registerHook chain.proceed()
-            state.busy = true
-            val bitmap = try {
-                alpha.draw(drawer, button, state)
-            } finally {
-                state.bitmapCanvas.setBitmap(null)
-                state.corners.target = null
-                state.corners.backgroundPaint = null
-                state.corners.colorOsDarkMode = null
-                state.corners.clearPendingContour()
-                state.busy = false
-            }
-            bitmap ?: chain.proceed()
-        }
-    }
     private class RenderState {
         val corners = WeTypeKeyCornerCanvas()
         val bitmapCanvas = Canvas()
