@@ -117,7 +117,7 @@ internal object WeTypeKeyboardCorners {
                 HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
-                            runCatching {
+                                        runCatching {
                 val allStrings = button.javaClass.declaredFields
                     .filter { it.type == String::class.java }
                     .mapNotNull { it.apply { isAccessible = true }.get(button) as? String }
@@ -126,7 +126,13 @@ internal object WeTypeKeyboardCorners {
                     .mapNotNull { it.apply { isAccessible = true }.get(button) as? Rect }
 
                 val isSpace = allStrings.any { it.contains("space", ignoreCase = true) || it == "空格" }
-                if (!isSpace && allStrings.any { it in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写") }) {
+                val isEnter = allStrings.any { it.contains("enter", ignoreCase = true) || it == "换行" || it == "发送" || it == "搜索" || it == "完成" }
+                val isHiddenTarget = !isSpace && !isEnter && allStrings.any {
+                    it in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写") ||
+                        it.contains("lang", ignoreCase = true) || it.contains("switch", ignoreCase = true)
+                }
+
+                if (isHiddenTarget) {
                     val maxRight = rects.maxOfOrNull { it.right } ?: 0
                     if (maxRight > 0) hiddenLangKeyRight = maxRight
                     rects.forEach { it.setEmpty() }
@@ -135,7 +141,7 @@ internal object WeTypeKeyboardCorners {
 
                 if (isSpace && hiddenLangKeyRight > 0) {
                     rects.forEach { rect ->
-                        if (!rect.isEmpty && rect.right < hiddenLangKeyRight && hiddenLangKeyRight - rect.right < 300) {
+                        if (!rect.isEmpty && rect.right < hiddenLangKeyRight && hiddenLangKeyRight - rect.right < 350) {
                             rect.right = hiddenLangKeyRight
                         }
                     }
