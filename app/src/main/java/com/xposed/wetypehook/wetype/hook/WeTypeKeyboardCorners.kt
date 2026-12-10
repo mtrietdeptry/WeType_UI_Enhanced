@@ -66,7 +66,6 @@ internal object WeTypeKeyboardCorners {
                     }
                 }
             }
-            }
             Log.i("Success: Hook WeType continuous key corners")
         }.onFailure {
             Log.e("Failed: Hook WeType continuous key corners")
@@ -117,7 +116,7 @@ internal object WeTypeKeyboardCorners {
         HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
-                        runCatching {
+            runCatching {
                 val allStrings = button.javaClass.declaredFields
                     .filter { it.type == String::class.java }
                     .mapNotNull { it.apply { isAccessible = true }.get(button) as? String }
@@ -140,7 +139,7 @@ internal object WeTypeKeyboardCorners {
                         }
                     }
                 }
-            
+            }
 
             val state = renderState()
             // Unknown reentrant drawing retains the original canvas instead of sharing mutable state.
@@ -323,7 +322,7 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
-    }
+
     private fun properties(type: Class<*>): Map<String, WeTypeKeyboardSymbols.PropertySignature> {
         val metadata = type.declaredAnnotations.firstOrNull { it.annotationClass.java.name == "kotlin.Metadata" }
             ?: error("Keyboard metadata missing")
