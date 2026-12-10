@@ -25,8 +25,6 @@ internal object WeTypeKeyboardCorners {
     private val inspectedDrawers = Collections.newSetFromMap(WeakHashMap<Any, Boolean>())
     // Keep module instances off host ThreadLocalMaps so old generations can be collected.
     private val renderStates = WeakHashMap<Thread, RenderState>()
-
-    private val hiddenRectByCanvas = java.util.WeakHashMap<Int, Rect>()
     private fun renderState(): RenderState = synchronized(renderStates) {
         renderStates.getOrPut(Thread.currentThread()) { RenderState() }
     }
@@ -116,39 +114,6 @@ internal object WeTypeKeyboardCorners {
         HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
-                        runCatching {
-                val allStrings = button.javaClass.declaredFields
-                    .filter { it.type == String::class.java }
-                    .mapNotNull { it.apply { isAccessible = true }.get(button) as? String }
-                val rects = button.javaClass.declaredFields
-                    .filter { it.type == Rect::class.java }
-                    .mapNotNull { it.apply { isAccessible = true }.get(button) as? Rect }
-
-                val isSpace = allStrings.any { it.equals("space", ignoreCase = true) || it == "空格" }
-                val isHiddenBtn = !isSpace && allStrings.any {
-                it in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行")
-                }
-
-                if (isHiddenBtn) {
-                    val validRect = rects.firstOrNull { !it.isEmpty }
-                    if (validRect != null) {
-                        hiddenRectByCanvas[System.identityHashCode(canvas)] = Rect(validRect)
-                    }
-                    rects.forEach { it.setEmpty() }
-                    return@registerHook null
-                }
-                if (isSpace) {
-                    val hiddenRect = hiddenRectByCanvas[System.identityHashCode(canvas)]
-                    if (hiddenRect != null && !hiddenRect.isEmpty) {
-                        rects.forEach { rect ->
-                            if (!rect.isEmpty && kotlin.math.abs(hiddenRect.left - rect.right) < 40) {
-                                rect.right = hiddenRect.right
-                            }
-                        }
-                    }
-                }
-            }
-
             val state = renderState()
             // Unknown reentrant drawing retains the original canvas instead of sharing mutable state.
             if (state.busy) return@registerHook chain.proceed()
