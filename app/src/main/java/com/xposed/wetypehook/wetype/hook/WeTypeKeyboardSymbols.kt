@@ -277,24 +277,35 @@ internal object WeTypeKeyboardSymbols {
                     if (resourceId == 0) "" else runCatching { resources.getResourceEntryName(resourceId) }.getOrDefault("")
                 }
             }
-                         val rawKeyId = keyId.invoke(keyData.invoke(button)) as String
+                        val rawKeyId = keyId.invoke(keyData.invoke(button)) as String
             val rawMainText = mainText.invoke(button) as String
             val rawFloatText = floatText.invoke(button) as String
+            val cleanMain = rawMainText.trim()
+
+            // Nut chuyen doi ngon ngu VI / EN (VI o tren, EN o duoi)
             val chineseLabels = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写")
-            if (rawMainText in chineseLabels || rawFloatText in chineseLabels ||
+            if (cleanMain in chineseLabels || rawFloatText.trim() in chineseLabels ||
                 rawKeyId.contains("lang", ignoreCase = true) || rawKeyId.contains("switch", ignoreCase = true)
             ) {
-                return WeTypeKeyAppearance.Empty
+                val langLabel = if (com.xposed.wetypehook.wetype.hook.VietnameseTelexHooks.isVietnameseEnabled) {
+                    "VI\nEN"
+                } else {
+                    "EN\nVI"
+                }
+                return WeTypeKeyAppearance.Text(langLabel)
             }
-                 val cleanMain = rawMainText.trim()
-            if (cleanMain == "换行") {
-                return WeTypeKeyAppearance.Empty
+
+            // Sửa 2 nút Ký hiệu trùng nhau: nút sau là quay lại bàn phím chữ (ABC)
+            if (cleanMain == "符号" && (rawKeyId.contains("back", ignoreCase = true) || rawKeyId.contains("abc", ignoreCase = true) || rawKeyId.contains("letter", ignoreCase = true))) {
+                return WeTypeKeyAppearance.Text("ABC")
             }
+
             val viKeyText = when (cleanMain) {
+                "换行" -> "Enter"
                 "空格" -> "Cách"
-                "符号" -> "Ký hiệu"
+                "符号" -> "Ký tự"
                 "发送" -> "Gửi"
-                "搜索" -> "Enter"
+                "搜索" -> "Tìm"
                 "完成" -> "Xong"
                 "下一项" -> "Tiếp"
                 "前往" -> "Đi"
