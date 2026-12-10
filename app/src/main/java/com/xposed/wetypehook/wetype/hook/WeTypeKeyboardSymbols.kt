@@ -403,7 +403,7 @@ internal object WeTypeKeyboardSymbols {
                 WeTypeKeyAppearance.Empty -> true
                 WeTypeKeyAppearance.FontOnly -> false
             }
-        }
+         
 
         private fun symbolReferenceHeight(button: Any, symbol: String, keyHeight: Int): Float {
             // Multi-row alignment stretches drawRect but preserves the scaled nominal key height.
