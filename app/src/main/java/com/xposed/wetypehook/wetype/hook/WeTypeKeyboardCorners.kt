@@ -200,7 +200,7 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
-
+    }
     private fun installAlphaBitmap(
         type: Class<*>,
         base: Class<*>,
