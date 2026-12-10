@@ -112,49 +112,56 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
-            private fun installBackground(method: Method, backgroundPaints: BackgroundPaintAccess) {
+                private fun installBackground(method: Method, backgroundPaints: BackgroundPaintAccess) {
         HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
             val canvasId = System.identityHashCode(canvas)
 
-            var restoreRect: Rect? = null
-            var savedRight = 0
+            var restoreDrawRect: Rect? = null
+            var savedDrawRight = 0
+            var restoreBgRect: Rect? = null
+            var savedBgRight = 0
             var skipDraw = false
 
             runCatching {
-                val rect = button.javaClass.declaredFields
-                    .firstOrNull { it.type == Rect::class.java }
-                    ?.apply { isAccessible = true }
-                    ?.get(button) as? Rect
+                val rects = button.javaClass.declaredFields
+                    .filter { it.type == Rect::class.java }
+                    .mapNotNull { it.apply { isAccessible = true }.get(button) as? Rect }
+                    .filter { !it.isEmpty }
 
-                val clip = canvas.clipBounds
-                val boardWidth = if (clip.width() > 0) clip.width() else canvas.width
-                val boardBottom = if (clip.bottom > 0) clip.bottom else rect?.bottom ?: 0
+                val primaryRect = rects.firstOrNull()
+                val boardWidth = canvas.width
 
-                if (rect != null && !rect.isEmpty && boardWidth > 0) {
-                    val isBottomRow = rect.bottom >= boardBottom - 40 && rect.height() in 90..220
-                    // Nút nằm giữa phím Space (~65% chiều rộng) và nút Tìm/Gửi (~82% chiều rộng)
-                    val isMiddleRightKey = isBottomRow &&
-                        rect.left >= (boardWidth * 0.58f).toInt() &&
-                        rect.right <= (boardWidth * 0.85f).toInt() &&
-                        rect.width() < (boardWidth * 0.25f).toInt()
+                if (primaryRect != null && boardWidth > 0) {
+                    // Vùng tọa độ X của nút nằm kẹp giữa phím Space và nút Tìm/Gửi (từ 60% đến 83% chiều rộng màn hình)
+                    val isMiddleRightKey = primaryRect.left >= (boardWidth * 0.59f).toInt() &&
+                        primaryRect.right <= (boardWidth * 0.84f).toInt() &&
+                        primaryRect.width() < (boardWidth * 0.22f).toInt() &&
+                        primaryRect.height() in 90..220
 
                     if (isMiddleRightKey) {
-                        val range = hiddenBottomKeys.getOrPut(canvasId) { intArrayOf(rect.left, rect.right) }
-                        if (rect.left < range[0]) range[0] = rect.left
-                        if (rect.right > range[1]) range[1] = rect.right
+                        val range = hiddenBottomKeys.getOrPut(canvasId) { intArrayOf(primaryRect.left, primaryRect.right) }
+                        if (primaryRect.left < range[0]) range[0] = primaryRect.left
+                        if (primaryRect.right > range[1]) range[1] = primaryRect.right
                         skipDraw = true
                     }
 
-                    // Phím Space ở hàng dưới cùng
-                    val isSpace = isBottomRow && !isMiddleRightKey && rect.width() >= (boardWidth * 0.25f).toInt()
+                    // Phím Space (rộng > 28% chiều rộng màn hình và nằm ở nửa dưới bàn phím)
+                    val isSpace = !isMiddleRightKey && primaryRect.width() >= (boardWidth * 0.28f).toInt() && primaryRect.top > 300
                     if (isSpace) {
                         val range = hiddenBottomKeys[canvasId]
-                        if (range != null && range[1] > rect.right) {
-                            restoreRect = rect
-                            savedRight = rect.right
-                            rect.right = range[1]
+                        if (range != null && range[1] > primaryRect.right) {
+                            restoreDrawRect = primaryRect
+                            savedDrawRight = primaryRect.right
+                            primaryRect.right = range[1]
+
+                            val secondaryRect = rects.getOrNull(1)
+                            if (secondaryRect != null && secondaryRect !== primaryRect) {
+                                restoreBgRect = secondaryRect
+                                savedBgRight = secondaryRect.right
+                                secondaryRect.right = range[1]
+                            }
                         }
                     }
                 }
@@ -164,7 +171,8 @@ internal object WeTypeKeyboardCorners {
 
             val state = renderState()
             if (state.busy) {
-                if (restoreRect != null) restoreRect!!.right = savedRight
+                if (restoreDrawRect != null) restoreDrawRect!!.right = savedDrawRight
+                if (restoreBgRect != null) restoreBgRect!!.right = savedBgRight
                 return@registerHook chain.proceed()
             }
             val paints = backgroundPaints.get(chain.thisObject!!)
@@ -179,7 +187,8 @@ internal object WeTypeKeyboardCorners {
             try {
                 chain.proceed(state.arguments).also { state.corners.drawPendingContour() }
             } finally {
-                if (restoreRect != null) restoreRect!!.right = savedRight
+                if (restoreDrawRect != null) restoreDrawRect!!.right = savedDrawRight
+                if (restoreBgRect != null) restoreBgRect!!.right = savedBgRight
                 state.arguments[0] = null
                 state.arguments[1] = null
                 state.corners.target = null
@@ -192,6 +201,7 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
+
     private fun installAlphaBitmap(
         type: Class<*>,
         base: Class<*>,
