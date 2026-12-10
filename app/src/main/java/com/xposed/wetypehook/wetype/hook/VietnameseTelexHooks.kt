@@ -48,7 +48,14 @@ object VietnameseTelexHooks {
         }
     }
 
-        fun wrapInputConnection(target: InputConnection): InputConnection {
+           fun wrapInputConnection(target: InputConnection): InputConnection {
+        if (target is TelexInputConnection) return target
+        return synchronized(wrappedConnections) {
+            wrappedConnections.getOrPut(target) { TelexInputConnection(target) }
+        }
+    }
+
+    class TelexInputConnection(target: InputConnection) : InputConnectionWrapper(target, true) {
         if (target is TelexInputConnection) return target
         return synchronized(wrappedConnections) {
             wrappedConnections.getOrPut(target) { TelexInputConnection(target) }
