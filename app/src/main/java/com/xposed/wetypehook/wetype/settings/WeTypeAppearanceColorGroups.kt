@@ -111,7 +111,7 @@ object WeTypeAppearanceColorGroups {
         WeTypeAppearanceColorGroup(
             id = ICON_COLOR_GROUP_ID,
             displayName = "Màu biểu tượng bàn phím",
-            defaultColor = 0xFF23c891.toInt()
+            defaultColor = 0xFF23c891.toInt(),
             colorMode = WeTypeAppearanceColorMode.HueShift,
             colorResourceNames = setOf(
                 "Brand", "Brand_100", "Brand_100_CARE", "Brand_120", "Brand_170",
@@ -187,7 +187,7 @@ object WeTypeAppearanceColorGroups {
             displayName = "Màu phím chế độ tối",
             defaultColor = 0x2BEDEDED,
             colorResourceNames = setOf(
-                "ime_skin_dark_key_white_color", "ime_skin_dark_key_grey_color"
+                "ime_skin_dark_key_white_color", "ime_skin_dark_key_grey_color",
                 "Brand", "Brand_100", "Brand_100_CARE", "Brand_120", "Brand_170",
                 "Brand_80", "Brand_80_CARE", "Brand_90", "Brand_90_CARE",
                 "Brand_Alpha_0_1", "Brand_Alpha_0_2", "Brand_Alpha_0_2_CARE",
