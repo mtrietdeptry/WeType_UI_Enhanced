@@ -403,31 +403,6 @@ internal object WeTypeKeyboardSymbols {
                 WeTypeKeyAppearance.Empty -> true
                 WeTypeKeyAppearance.FontOnly -> false
             }
-         
-
-        private fun symbolReferenceHeight(button: Any, symbol: String, keyHeight: Int): Float {
-            // Multi-row alignment stretches drawRect but preserves the scaled nominal key height.
-            val nominalHeight = (buttonHeight?.invoke(button) as? Int)?.takeIf { it > 0 } ?: keyHeight
-            val referenceHeight = minOf(keyHeight, nominalHeight).toFloat()
-            val view = parent.invoke(button) as? View ?: return referenceHeight
-            if (view.javaClass.name != EMOJI_KEYBOARD) return referenceHeight
-            val id = (keyId.invoke(keyData.invoke(button)) as String).removeSuffix("_copy")
-            if (!((id == "return" && symbol == "arrow.left") ||
-                    (id == "delete" && symbol == "delete.left"))) return referenceHeight
-            val scaledIconHeight = (iconHeight?.invoke(button) as? Int)?.takeIf { it > 0 }
-                ?: return referenceHeight
-            // Host design units: a standard key is 130/92 high and its icon box is 64 high.
-            // Use the live icon scale so the compact emoji footer does not shrink these actions.
-            val standardKeyHeight = if (view.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 92f else 130f
-            return scaledIconHeight * standardKeyHeight / 64f
-        }
-    }
-
-    private class PropertyReader(private val method: Method?, private val field: Field?) {
-        fun invoke(instance: Any): Any? = if (method != null) method.invoke(instance) else field!!.get(instance)
-    }
-
-    internal data class PropertySignature(val field: String?, val getter: String?)
 
     private fun propertySignatures(type: Class<*>): Map<String, PropertySignature> {
         val metadata = type.declaredAnnotations.firstOrNull { it.annotationClass.java.name == "kotlin.Metadata" }
