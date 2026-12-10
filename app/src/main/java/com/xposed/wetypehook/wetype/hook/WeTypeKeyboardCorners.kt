@@ -188,6 +188,46 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
+    private fun installAlphaBitmap(
+        type: Class<*>,
+        base: Class<*>,
+        abstractDrawer: Class<*>,
+        keyboard: Class<*>,
+        buttonType: Class<*>
+    ) {
+        if (type.superclass != base || !Modifier.isFinal(type.modifiers)) return
+        val instanceFields = type.declaredFields.filterNot { Modifier.isStatic(it.modifiers) }
+        if (instanceFields.count { it.type == Paint::class.java } != 3 ||
+            instanceFields.count { it.type == Int::class.javaPrimitiveType } != 1) return
+        val factory = type.declaredMethods.singleOrNull { method ->
+            Modifier.isPrivate(method.modifiers) && !Modifier.isStatic(method.modifiers) &&
+                method.returnType == Bitmap::class.java &&
+                method.parameterTypes.contentEquals(arrayOf(Canvas::class.java, buttonType))
+        } ?: return
+        val prepareText = type.declaredMethods.singleOrNull { method ->
+            !Modifier.isStatic(method.modifiers) && method.returnType == Void.TYPE &&
+                method.parameterTypes.contentEquals(arrayOf(buttonType, Boolean::class.javaPrimitiveType!!))
+        }?.apply { isAccessible = true } ?: return
+        val alpha = AlphaBitmapAccess(type, abstractDrawer, keyboard, buttonType, prepareText)
+        HookEnvironment.registerHook(factory, "alpha-bitmap") { chain ->
+            val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
+            val drawer = chain.thisObject ?: return@registerHook chain.proceed()
+            val state = renderState()
+            if (state.busy) return@registerHook chain.proceed()
+            state.busy = true
+            val bitmap = try {
+                alpha.draw(drawer, button, state)
+            } finally {
+                state.bitmapCanvas.setBitmap(null)
+                state.corners.target = null
+                state.corners.backgroundPaint = null
+                state.corners.colorOsDarkMode = null
+                state.corners.clearPendingContour()
+                state.busy = false
+            }
+            bitmap ?: chain.proceed()
+        }
+    }
 
     private class RenderState {
         val corners = WeTypeKeyCornerCanvas()
