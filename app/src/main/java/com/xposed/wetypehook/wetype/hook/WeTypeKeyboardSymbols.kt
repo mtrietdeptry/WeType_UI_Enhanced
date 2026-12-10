@@ -382,7 +382,15 @@ internal object WeTypeKeyboardSymbols {
             ) {
                 (if (pressed) textPressedColor else textColor).invoke(button) as Int
             } else selectedColor
-            val bounds = RectF(rect)
+                        val screenWidth = Resources.getSystem().displayMetrics.widthPixels
+            val isSpaceKey = screenWidth > 0 && rect.width() >= (screenWidth * 0.25f).toInt() && rect.top > 300
+            val adjustedRight = if (isSpaceKey && (screenWidth - rect.left) > rect.right) {
+                (screenWidth - rect.left).toFloat()
+            } else {
+                rect.right.toFloat()
+            }
+            val bounds = RectF(rect.left.toFloat(), rect.top.toFloat(), adjustedRight, rect.bottom.toFloat())
+
             return when (appearance) {
                 is WeTypeKeyAppearance.Symbol -> {
                     val referenceSize = when (appearance.name) {
