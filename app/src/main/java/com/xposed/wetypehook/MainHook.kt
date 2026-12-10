@@ -401,6 +401,17 @@ class MainHook : XposedModule() {
                 "Đồ ăn & Thức uống", "Hoạt động & Địa điểm", "Ký hiệu", "Cờ các nước"
             )
             val dict = mapOf(
+                                // Giao diện Giọng nói & Thanh gợi ý (Ảnh 1 - 5)
+                "从删除键下滑可恢复删除内容" to "Vuốt xuống phím xóa để khôi phục",
+                "松手撤回" to "Thả tay để hủy",
+                "撤回" to "Hủy bỏ",
+                "松手搜索" to "Thả tay để tìm",
+                "搜索" to "Tìm kiếm",
+                "松手编辑 · 上滑搜索" to "Thả tay để sửa · Vuốt lên để tìm",
+                "编辑" to "Chỉnh sửa",
+                "轻触编辑" to "Chạm để chỉnh sửa",
+                "按住说话" to "Nhấn giữ để nói",
+
                 "全键盘、九宫格、手写" to "QWERTY, 9 phím, viết tay",
                 "五笔、双拼、笔画输入" to "Ngũ Bút, Song Bính, nét chữ",
                 "常用" to "Hay dùng",
