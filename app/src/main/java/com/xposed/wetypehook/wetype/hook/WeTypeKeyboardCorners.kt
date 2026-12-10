@@ -141,7 +141,7 @@ internal object WeTypeKeyboardCorners {
                         rect.right = langBounds.second
                         try {            var restoreRect: Rect? = null
             var savedRight = 0
-            runCatching {
+                        runCatching {
                 val allStrings = button.javaClass.declaredFields
                     .filter { it.type == String::class.java }
                     .mapNotNull { it.apply { isAccessible = true }.get(button) as? String }
@@ -156,22 +156,18 @@ internal object WeTypeKeyboardCorners {
                 }
                 if (isLangSwitch && rect != null && !rect.isEmpty) {
                     langRectMap[System.identityHashCode(canvas)] = rect.left to rect.right
-                    return@registerHook null
                 }
 
-                val isSpace = allStrings.any { it.equals("space", ignoreCase = true) || it == "空格" || it == "Cách" }
+                val isSpace = allStrings.any {
+                    it.equals("space", ignoreCase = true) || it == "空格" || it == "Cách"
+                } || (rect != null && rect.width() > 380 && rect.top > 400)
+
                 if (isSpace && rect != null && !rect.isEmpty) {
                     val langBounds = langRectMap[System.identityHashCode(canvas)]
-                    if (langBounds != null && kotlin.math.abs(langBounds.first - rect.right) <= 40) {
+                    if (langBounds != null && kotlin.math.abs(langBounds.first - rect.right) <= 45) {
                         restoreRect = rect
                         savedRight = rect.right
                         rect.right = langBounds.second
-                    }
-                }
-            }
-                        } finally {
-                            rect.right = savedRight
-                        }
                     }
                 }
             }
