@@ -642,7 +642,7 @@ class MainHook : XposedModule() {
                 if (raw.isEmpty() || raw.length > 120) return@hookBefore
                 val normalized = raw.replace("\n", "").replace("\r", "").trim()
                 val vi = dict[raw] ?: dict[normalized] ?: when {
-                    normalized.startsWith("试一试") -> "Thử ngay: Gõ chữ để tạo nhãn dán"
+                    raw.contains("试一试") -> "Thử ngay: Gõ chữ để tạo nhãn dán"
                     normalized.startsWith("全键盘、九宫格") -> "QWERTY, 9 phím, viết tay, Ngũ Bút"
                     normalized.startsWith("实时将录音转为") -> "Chuyển ghi âm thành văn bản rõ ràng"
                     else -> null
