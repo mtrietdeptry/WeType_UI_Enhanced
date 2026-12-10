@@ -355,34 +355,33 @@ class MainHook : XposedModule() {
         HookEnvironment.withHookScope("wetype.about-entry") { hookWeTypeAboutLogoEntry() }
         HookEnvironment.withHookScope("wetype.keyboard-logo") { WeTypeResourceHooks.hookKeyboardLogo() }
                  HookEnvironment.withHookScope("wetype.toolbar-icon") { WeTypeResourceHooks.hookToolbarIconBackground() }
-                     HookEnvironment.withHookScope("wetype.vietnamese-telex") {
+                             HookEnvironment.withHookScope("wetype.vietnamese-telex") {
             VietnameseTelexHooks.hook(sourcePackage)
             runCatching {
-                findMethod("com.tencent.wetype.plugin.hld.view.imeedittext.ImeEditText") {
-                    name == "onCreateInputConnection" && parameterTypes.size == 1
-                }.hookAfter { param ->
-                    val original = param.result as? android.view.inputmethod.InputConnection ?: return@hookAfter
-                    param.result = VietnameseTelexHooks.wrapInputConnection(original)
-                }
-            }
-            // Ngăn khung Tạo Emoji tự động kích hoạt chế độ Pinyin chữ Hán khi mở lên
-            runCatching {
-                findMethod("com.tencent.wetype.plugin.hld.sticker.customemoji.view.k") {
-                    name == "J" && parameterTypes.size == 1
-                }.hookBefore { param ->
-                    val editText = param.args.firstOrNull() ?: return@hookBefore
-                    runCatching {
-                        val methods = editText.javaClass.methods.filter {
-                            it.parameterTypes.size == 1 && it.parameterTypes[0] == Boolean::class.javaPrimitiveType
-                        }
-                        methods.forEach { m ->
-                            if (m.name.contains("pinyin", ignoreCase = true) || m.name.contains("chinese", ignoreCase = true)) {
-                                m.invoke(editText, false)
-                            }
-                        }
+                val imeEditTextClass = com.xposed.wetypehook.xposed.loadClassOrNull(
+                    "com.tencent.wetype.plugin.hld.view.imeedittext.ImeEditText"
+                )
+                imeEditTextClass?.declaredMethods?.filter {
+                    android.view.inputmethod.InputConnection::class.java.isAssignableFrom(it.returnType)
+                }?.forEach { method ->
+                    method.hookAfter { param ->
+                        val original = param.result as? android.view.inputmethod.InputConnection ?: return@hookAfter
+                        param.result = VietnameseTelexHooks.wrapInputConnection(original)
                     }
                 }
             }
+            // Xóa sạch dòng chữ Hán thừa 我... +... trong khung Tạo Emoji
+            runCatching {
+                findMethod("android.widget.TextView") {
+                    name == "setText" && parameterTypes.size >= 1
+                }.hookBefore { param ->
+                    val raw = param.args.firstOrNull()?.toString() ?: return@hookBefore
+                    if (raw.contains("试一试")) {
+                        param.args[0] = "Thử ngay: Gõ chữ để tạo nhãn dán"
+                    }
+                }
+            }
+        }
         
                         runCatching {
                 findMethod("android.inputmethodservice.InputMethodService") {
