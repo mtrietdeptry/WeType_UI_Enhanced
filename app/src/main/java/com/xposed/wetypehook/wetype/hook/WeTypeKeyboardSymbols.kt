@@ -285,14 +285,19 @@ internal object WeTypeKeyboardSymbols {
             // Xóa hoàn toàn chữ nút chuyển ngôn ngữ và nút Enter phụ (换行)
             val hiddenLabels = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行")
             if (cleanMain in hiddenLabels || rawFloatText.trim() in hiddenLabels ||
-                rawKeyId.contains("lang", ignoreCase = true) || rawKeyId.contains("switch", ignoreCase = true)
             ) {
                 return WeTypeKeyAppearance.Empty
             }
 
                                  val viKeyText = when {
              cleanMain == "空格" -> "Cách"
-             cleanMain == "符号" -> "Ký tự"
+            cleanMain == "符号" -> {
+                    val rect = button.javaClass.declaredFields
+                        .firstOrNull { it.type == android.graphics.Rect::class.java }
+                        ?.apply { isAccessible = true }
+                        ?.get(button) as? android.graphics.Rect
+                    if (rect != null && !rect.isEmpty && rect.left > rect.width() * 0.5f) "ABC" else "Ký tự"
+                }
              cleanMain == "发送" -> "Gửi"
              cleanMain == "搜索" -> "Tìm"
              cleanMain == "完成" -> "Xong"
@@ -327,7 +332,7 @@ internal object WeTypeKeyboardSymbols {
             if (main !in dotCommaTexts || hint !in dotCommaTexts) return false
             val rect = drawRect.invoke(button) as Rect
             val mainSize = (mainTextSize.invoke(button) as Int).toFloat()
-            val effectiveMainSize = if (main.length >= 4) mainSize * 0.75f else mainSize
+            val effectiveMainSize = if (main.length >= 4) mainSize * 0.62f else mainSize
             val hintSize = (floatTextSize.invoke(button) as Int).toFloat()
             if (rect.isEmpty || mainSize <= 0f || hintSize <= 0f) return false
             val paint = dotCommaPaint
