@@ -26,7 +26,6 @@ internal object WeTypeKeyboardCorners {
     // Keep module instances off host ThreadLocalMaps so old generations can be collected.
     private val renderStates = WeakHashMap<Thread, RenderState>()
 
-    private var hiddenKeyMaxRight = 0
     private fun renderState(): RenderState = synchronized(renderStates) {
         renderStates.getOrPut(Thread.currentThread()) { RenderState() }
     }
@@ -116,31 +115,6 @@ internal object WeTypeKeyboardCorners {
         HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
-            runCatching {
-                val allStrings = button.javaClass.declaredFields
-                    .filter { it.type == String::class.java }
-                    .mapNotNull { it.apply { isAccessible = true }.get(button) as? String }
-                val rects = button.javaClass.declaredFields
-                    .filter { it.type == Rect::class.java }
-                    .mapNotNull { it.apply { isAccessible = true }.get(button) as? Rect }
-
-                val isSpace = allStrings.any { it.equals("space", ignoreCase = true) || it == "空格" }
-                val isHiddenBtn = !isSpace && allStrings.any {
-                    it in setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行")
-                }
-                if (isHiddenBtn) {
-                    val right = rects.maxOfOrNull { it.right } ?: 0
-                    if (right > 0) hiddenKeyMaxRight = right
-                    rects.forEach { it.setEmpty() }
-                } else if (isSpace && hiddenKeyMaxRight > 0) {
-                    rects.forEach { rect ->
-                        if (!rect.isEmpty && rect.right < hiddenKeyMaxRight && hiddenKeyMaxRight - rect.right < 360) {
-                            rect.right = hiddenKeyMaxRight
-                        }
-                    }
-                }
-            }
-
             val state = renderState()
             // Unknown reentrant drawing retains the original canvas instead of sharing mutable state.
             if (state.busy) return@registerHook chain.proceed()
