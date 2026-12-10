@@ -140,7 +140,7 @@ internal object WeTypeKeyboardCorners {
                         }
                     }
                 }
-            }
+            
 
             val state = renderState()
             // Unknown reentrant drawing retains the original canvas instead of sharing mutable state.
