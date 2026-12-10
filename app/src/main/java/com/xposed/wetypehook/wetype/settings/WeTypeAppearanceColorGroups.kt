@@ -68,6 +68,7 @@ object WeTypeAppearanceColorGroups {
                 "ime_skin_enter_btn_bg_color_pressed", "ime_skin_dark_enter_btn_bg_color_pressed",
                 "ime_skin_color_emoji_enter_btn_bg", "ime_skin_dark_color_emoji_enter_btn_bg",
                 "ime_color_brand", "ime_color_brand_dark", "ime_skin_brand_color", "ime_skin_dark_brand_color"
+                "ime_skin_num_enter_btn_bg", "ime_skin_dark_num_enter_btn_bg", "ime_skin_enter_key_bg_color", "ime_skin_dark_enter_key_bg_color"
             )
         ),
         WeTypeAppearanceColorGroup(
