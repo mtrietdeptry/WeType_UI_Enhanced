@@ -303,13 +303,36 @@ internal object WeTypeKeyboardCorners {
             field(type, paintFields, "changeAlpha", Int::class.javaPrimitiveType!!)
         }
 
-        fun draw(drawer: Any, button: Any, state: RenderState): Bitmap? {
+                fun draw(drawer: Any, button: Any, state: RenderState): Bitmap? {
             val rect = drawRect.get(button) as Rect
             val keyboard = parent.get(drawer)
             val isT9 = t9.getBoolean(keyboard)
             val shadow = shadowHeight.getFloat(button)
             val radius = corner.getInt(button).toFloat()
-            val width = abs(rect.width())
+            val screenWidth = android.content.res.Resources.getSystem().displayMetrics.widthPixels
+
+            // 1. Ẩn hoàn toàn nút vật lý nằm giữa Space (~63%) và Tìm (~81%) ở hàng dưới cùng
+            val isMiddleRightKey = screenWidth > 0 &&
+                rect.left >= (screenWidth * 0.62f).toInt() &&
+                rect.right <= (screenWidth * 0.82f).toInt() &&
+                rect.width() < (screenWidth * 0.18f).toInt() &&
+                rect.top > 300
+            if (isMiddleRightKey) {
+                return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+            }
+
+            // 2. Kéo giãn đối xứng phím Space (rộng > 25% màn hình ở hàng dưới)
+            val isSpace = screenWidth > 0 &&
+                !isMiddleRightKey &&
+                rect.width() >= (screenWidth * 0.25f).toInt() &&
+                rect.top > 300
+            val effectiveRight = if (isSpace && (screenWidth - rect.left) > rect.right) {
+                screenWidth - rect.left
+            } else {
+                rect.right
+            }
+
+            val width = abs(effectiveRight - rect.left)
             val height = abs(rect.bottom + (if (isT9) shadow / 2f else shadow) - rect.top).toInt()
             if (width <= 0 || height <= 0) return null
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -339,7 +362,7 @@ internal object WeTypeKeyboardCorners {
                     val rawLabel = (mainText.get(button) as String).trim()
                     val hidden = setOf("拼音", "双拼", "中", "英", "五笔", "笔画", "手写", "换行", "发送", "搜索", "完成", "下一项", "前往")
                     if (rawLabel !in hidden) {
-                        val mappedLabel = if (rawLabel == "空格") "Cách" else rawLabel
+                        val mappedLabel = if (rawLabel == "空格" || isSpace) "Cách" else rawLabel
                         val mode = upperMode.getInt(keyboard)
                         prepareText.invoke(drawer, button, mode != 1 && mode != 5)
                         val text = textPaint.get(drawer) as Paint
@@ -358,7 +381,7 @@ internal object WeTypeKeyboardCorners {
                 throw failure
             }
         }
-    }
+
 
     private fun properties(type: Class<*>): Map<String, WeTypeKeyboardSymbols.PropertySignature> {
         val metadata = type.declaredAnnotations.firstOrNull { it.annotationClass.java.name == "kotlin.Metadata" }
