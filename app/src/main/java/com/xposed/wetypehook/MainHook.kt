@@ -356,12 +356,8 @@ class MainHook : XposedModule() {
         HookEnvironment.withHookScope("wetype.keyboard-logo") { WeTypeResourceHooks.hookKeyboardLogo() }
                  HookEnvironment.withHookScope("wetype.toolbar-icon") { WeTypeResourceHooks.hookToolbarIconBackground() }
         HookEnvironment.withHookScope("wetype.vietnamese-telex") { VietnameseTelexHooks.hook(sourcePackage) }
-        HookEnvironment.withHookScope("wetype.ui-translate") {
-            val emojiTabTitles = setOf(
-            VietnameseTelexHooks.hook(sourcePackage)
-            HookEnvironment.withHookScope("wetype.vietnamese-telex") { VietnameseTelexHooks.hook(sourcePackage) }
-                HookEnvironment.withHookScope("wetype.ui-translate") {
-            val emojiTabTitles = setOf(
+            HookEnvironment.withHookScope("wetype.ui-translate") {
+        val emojiTabTitles = setOf(
                 "Mặt cười & Con người", "Nhãn dán đề xuất", "Động vật & Thiên nhiên",
                 "Đồ ăn & Thức uống", "Hoạt động & Địa điểm", "Ký hiệu", "Cờ các nước"
             )
