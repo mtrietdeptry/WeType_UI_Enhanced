@@ -250,6 +250,7 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
+    }
     private data class BackgroundPaints(val background: Paint, val shadow: Paint, val border: Paint)
 
     private class AlphaBitmapAccess(
