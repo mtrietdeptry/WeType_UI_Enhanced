@@ -112,7 +112,7 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
-                            private fun installBackground(method: Method, backgroundPaints: BackgroundPaintAccess) {
+                                private fun installBackground(method: Method, backgroundPaints: BackgroundPaintAccess) {
         HookEnvironment.registerHook(method, "background") { chain ->
             val canvas = chain.args.getOrNull(0) as? Canvas ?: return@registerHook chain.proceed()
             val button = chain.args.getOrNull(1) ?: return@registerHook chain.proceed()
@@ -159,13 +159,16 @@ internal object WeTypeKeyboardCorners {
             try {
                 chain.proceed(state.arguments).also {
                     state.corners.drawPendingContour()
-                    // Vẽ nối dài nền phím Space đối xứng sang phải lấp kín chỗ nút đã ẩn
+                    // Vẽ nối dài nền phím Space đối xứng sang phải bằng đúng màu nền phím chữ
                     if (rect != null && !rect.isEmpty && screenWidth > 0 &&
                         rect.top > 350 && rect.width() >= (screenWidth * 0.25f).toInt()
                     ) {
                         val symmetricRight = (screenWidth - rect.left).toFloat()
                         if (symmetricRight > rect.right) {
-                            val fillPaint = Paint(paints.background).apply { style = Paint.Style.FILL }
+                            val fillPaint = Paint(paints.background).apply {
+                                style = Paint.Style.FILL
+                                alpha = 40
+                            }
                             canvas.drawRoundRect(
                                 rect.left.toFloat(),
                                 rect.top.toFloat(),
@@ -191,6 +194,7 @@ internal object WeTypeKeyboardCorners {
             }
         }
     }
+
 
 
 
