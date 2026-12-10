@@ -286,7 +286,6 @@ internal object WeTypeKeyboardSymbols {
                     val rect = drawRect.invoke(button) as? Rect
                     if (rect != null && !rect.isEmpty && rect.left > rect.width() * 0.5f) "ABC" else "Ký tự"
                 }
-                cleanMain == "换行" -> "Enter"
                 cleanMain == "发送" -> "Gửi"
                 cleanMain == "搜索" -> "Tìm"
                 cleanMain == "完成" -> "Xong"
